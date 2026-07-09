@@ -24,7 +24,6 @@
   }
   .wrap { max-width: 1020px; margin: 0 auto; padding: 20px 16px 40px; }
 
-  /* ---- ヘッダー ---- */
   header.appbar {
     background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-700) 100%);
     color: #fff; padding: 18px 28px;
@@ -39,10 +38,7 @@
     font-size: 12px; color: #b9c4d6; letter-spacing: .03em;
     border-left: 1px solid rgba(255,255,255,.25); padding-left: 14px;
   }
-  header.appbar a { transition: opacity .15s; opacity: .85; }
-  header.appbar a:hover { opacity: 1; }
 
-  /* ---- カード ---- */
   .card {
     background: var(--card); border: 1px solid var(--line); border-radius: 10px;
     padding: 20px 24px; margin-top: 16px;
@@ -53,16 +49,15 @@
     font-weight: 600; color: var(--navy-700); font-size: 14px;
     letter-spacing: .04em;
   }
-  input[type="month"], input[type="text"], textarea {
+  input[type="month"], input[type="text"] {
     border: 1px solid var(--line-strong); border-radius: 6px; padding: 8px 12px;
     font-size: 15px; font-family: inherit; color: var(--ink);
     background: #fff; transition: border-color .15s, box-shadow .15s;
   }
-  input:focus, textarea:focus {
+  input:focus {
     outline: none; border-color: var(--navy-600);
     box-shadow: 0 0 0 3px rgba(36, 57, 92, .12);
   }
-  textarea { width: 100%; resize: vertical; }
   button {
     border: none; border-radius: 6px; padding: 9px 20px; font-size: 14px;
     cursor: pointer; font-family: inherit; font-weight: 600;
@@ -82,7 +77,6 @@
   button:disabled:hover { background: var(--navy-800); }
   button.ghost:disabled:hover { background: #fff; border-color: var(--line-strong); }
 
-  /* ---- 設定 ---- */
   details.settings summary {
     cursor: pointer; font-weight: 600; color: var(--navy-700);
     letter-spacing: .03em;
@@ -98,7 +92,12 @@
   .settings .hint b { color: var(--navy-700); }
   .settings .hint ol { margin: 4px 0 0 18px; padding: 0; }
 
-  /* ---- ファイルドロップ ---- */
+  .privacy {
+    background: #f2f7f3; border: 1px solid #cfe3d4; border-radius: 8px;
+    padding: 10px 16px; margin-top: 14px; font-size: 13px; color: #2e6b45;
+    display: flex; gap: 8px; align-items: center;
+  }
+
   .dropzone {
     margin-top: 14px; border: 1.5px dashed var(--line-strong); border-radius: 8px;
     padding: 16px; text-align: center; color: var(--ink-2); cursor: pointer;
@@ -121,7 +120,6 @@
   #status.error { color: var(--err); font-weight: 600; }
   #status.ok { color: var(--ok); font-weight: 600; }
 
-  /* ---- 予定表（帳票） ---- */
   #resultCard { border-top: 4px solid var(--navy-800); }
   .sheet-head {
     display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap;
@@ -170,7 +168,6 @@
   .empty { text-align: center; color: var(--ink-3); padding: 36px 0;
            letter-spacing: .05em; }
 
-  /* ---- 個人別タブ ---- */
   .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
   .tab {
     padding: 6px 16px; border: 1px solid var(--line-strong); border-radius: 5px;
@@ -182,10 +179,8 @@
   .tab.active { background: var(--navy-800); color: #fff;
                 border-color: var(--navy-800); }
 
-  /* ---- 個人別一括印刷 ---- */
   #batchArea { display: none; }
 
-  /* ---- 印刷（フォーマル帳票） ---- */
   @media print {
     body { background: #fff; }
     .no-print { display: none !important; }
@@ -208,7 +203,6 @@
     .badge { color: #000; background: none !important; border: 1px solid #000;
              border-radius: 3px; padding: 0 5px; }
     .memo { color: #333; }
-    /* 個人別一括印刷: 通常表示を隠して1人1ページで出力 */
     body.batch-print .card { display: none !important; }
     body.batch-print #batchArea { display: block; }
     #batchArea .batch-sheet { page-break-after: always; }
@@ -219,8 +213,7 @@
 <body>
 <header class="appbar no-print">
   <h1>📅 外出予定表</h1>
-  <span class="sub">Googleカレンダーから 訪指・定面・外出・監査・訪問・送迎 の予定を抽出</span>
-  <a href="/manual" target="_blank" style="margin-left:auto;color:#fff;font-size:14px;white-space:nowrap">📖 使い方</a>
+  <span class="sub">Googleカレンダーから 訪指・定面・外出・監査・訪問・送迎 の予定を抽出（Web版）</span>
 </header>
 
 <div class="wrap">
@@ -229,49 +222,42 @@
     <div class="controls">
       <label for="month">対象月</label>
       <input type="month" id="month">
-      <button class="primary" id="btnFetch" onclick="fetchEvents()">予定を取得</button>
+      <button class="primary" id="btnFetch" onclick="generate()">予定表を作成</button>
       <button class="ghost" id="btnPrint" onclick="window.print()" disabled>🖨 印刷</button>
       <button class="ghost" id="btnPrintAll" onclick="printAll()" disabled>🖨 個人別一括印刷</button>
       <button class="ghost" id="btnCsv" onclick="downloadCsv()" disabled>⬇ CSV保存</button>
     </div>
     <div class="dropzone" id="dropzone">
-      📂 Googleカレンダーからエクスポートした <b>.zip / .ics</b> ファイルをここにドロップ（クリックで選択も可）
+      📂 Googleカレンダーからエクスポートした <b>.zip / .ics</b> ファイルをここにドロップ（クリックで選択も可・複数可）
       <div class="filechips" id="fileChips"></div>
     </div>
     <input type="file" id="fileInput" accept=".ics,.zip" multiple hidden>
+    <div class="privacy">🔒 ファイルはお使いのパソコンのブラウザ内だけで処理されます。予定データがインターネットに送信されることはありません。</div>
     <div id="status"></div>
   </div>
 
   <div class="card no-print">
     <details class="settings" id="settingsBox">
-      <summary>⚙ 設定（カレンダーURL・抽出キーワード）</summary>
+      <summary>⚙ 設定（抽出キーワード）・使い方</summary>
       <div class="row">
-        <label>GoogleカレンダーのiCal URL（1行に1つ。「表示名|URL」の形式も可）</label>
-        <textarea id="urls" rows="3" placeholder="例）杉山|https://calendar.google.com/calendar/ical/～/private-～/basic.ics"></textarea>
-      </div>
-      <div class="row">
-        <label>抽出キーワード（カンマ区切り）</label><br>
+        <label>抽出キーワード（カンマ区切り・この端末に保存されます）</label><br>
         <input type="text" id="keywords" style="width:100%" placeholder="訪指, 定面, 外出, 監査, 訪問, 送迎">
       </div>
       <div class="row">
         <button class="primary" onclick="saveSettings()">設定を保存</button>
       </div>
       <div class="hint">
-        <b>方法① ファイルでの取り込み（企業アカウントでURLが使えない場合はこちら）</b>
+        <b>使い方（毎月の手順）</b>
         <ol>
           <li>パソコンで <b>Googleカレンダー</b> を開く → 右上の歯車 →「設定」</li>
           <li>左側の <b>「インポート / エクスポート」</b> →「エクスポート」ボタンを押す</li>
-          <li>zipファイルがダウンロードされる → <b>そのまま画面上部の点線枠にドロップ</b>（解凍不要）</li>
-          <li>対象月を選んで「予定を取得」</li>
+          <li>zipファイルがダウンロードされる → <b>そのまま上の点線枠にドロップ</b>（解凍不要）</li>
+          <li>対象月を選んで「予定表を作成」→ 印刷・CSV保存</li>
         </ol>
-        ※ 他の人の予定は、本人にエクスポートしてもらい zip をチャット等で送ってもらってください。<br><br>
-        <b>方法② URL連携（限定公開URLが使える場合のみ・1回設定すれば自動）</b>
-        <ol>
-          <li>Googleカレンダーの設定 →「マイカレンダーの設定」→ 対象カレンダー</li>
-          <li>「カレンダーの統合」内の <b>「iCal形式の限定公開URL」</b>（private-〜を含むURL）をコピー</li>
-          <li>上の欄に貼り付けて「設定を保存」</li>
-        </ol>
-        ※ 企業アカウントでは管理者設定により表示されないことがあります。その場合は方法①を使ってください。
+        <b>複数人分をまとめる場合</b><br>
+        各自が上記1〜3でエクスポートしたzipを集めて、まとめてドロップしてください。
+        全員の一覧と、名前タブによる個人別の予定表（個別印刷・1人1ページの一括印刷）が使えます。
+        担当者名はファイル名から自動でカタカナ表示されます（例: vtj-tokuoka → トクオカ）。ファイル名は変えないでください。
       </div>
     </details>
   </div>
@@ -290,60 +276,472 @@
 </div>
 
 <script>
+"use strict";
+/* ============================================================
+   外出予定表 Web版 — すべてブラウザ内で処理（サーバー送信なし）
+   ============================================================ */
+const DAY = 86400000;
+const DEFAULT_KEYWORDS = ["訪指", "定面", "外出", "監査", "訪問", "送迎"];
+const WD = ["日", "月", "火", "水", "木", "金", "土"];
+const LS_KEY = "gaishutsu_keywords";
+
+let uploadedSources = [];   // {fileName, label, text}
 let currentEvents = [];
 let currentMonth = "";
-let currentView = "__all__";   // "__all__" または担当者名
+let currentView = "__all__";
 let lastKeywords = [];
-let uploadedFiles = [];  // {name, b64}
-const WD = ["日", "月", "火", "水", "木", "金", "土"];
 
 function $(id) { return document.getElementById(id); }
-
+function esc(s) {
+  return String(s).replace(/[&<>"]/g,
+    c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
 function setStatus(msg, cls) {
   const el = $("status");
   el.textContent = msg || "";
   el.className = cls || "";
 }
 
-function fmtDate(iso) {
-  const [y, m, d] = iso.split("-").map(Number);
-  const wd = new Date(y, m - 1, d).getDay();
-  return { text: `${m}/${d}(${WD[wd]})`, wd };
-}
+/* ---------------- ローマ字 → カタカナ ---------------- */
+const ROMAJI_MULTI = {
+  kya:"キャ",kyu:"キュ",kyo:"キョ",sha:"シャ",shu:"シュ",sho:"ショ",shi:"シ",
+  sya:"シャ",syu:"シュ",syo:"ショ",cha:"チャ",chu:"チュ",cho:"チョ",chi:"チ",
+  tya:"チャ",tyu:"チュ",tyo:"チョ",tsu:"ツ",nya:"ニャ",nyu:"ニュ",nyo:"ニョ",
+  hya:"ヒャ",hyu:"ヒュ",hyo:"ヒョ",mya:"ミャ",myu:"ミュ",myo:"ミョ",
+  rya:"リャ",ryu:"リュ",ryo:"リョ",gya:"ギャ",gyu:"ギュ",gyo:"ギョ",
+  zya:"ジャ",zyu:"ジュ",zyo:"ジョ",bya:"ビャ",byu:"ビュ",byo:"ビョ",
+  pya:"ピャ",pyu:"ピュ",pyo:"ピョ",ja:"ジャ",ju:"ジュ",jo:"ジョ",ji:"ジ",
+  fu:"フ",hu:"フ",wo:"ヲ",ye:"イェ",wi:"ウィ",we:"ウェ",
+  si:"シ",ti:"チ",tu:"ツ",zi:"ジ",di:"ヂ",du:"ヅ",
+  va:"ヴァ",vi:"ヴィ",vu:"ヴ",ve:"ヴェ",vo:"ヴォ",
+};
+const ROMAJI_BASIC = {
+  a:"ア",i:"イ",u:"ウ",e:"エ",o:"オ",
+  ka:"カ",ki:"キ",ku:"ク",ke:"ケ",ko:"コ",sa:"サ",su:"ス",se:"セ",so:"ソ",
+  ta:"タ",te:"テ",to:"ト",na:"ナ",ni:"ニ",nu:"ヌ",ne:"ネ",no:"ノ",
+  ha:"ハ",hi:"ヒ",he:"ヘ",ho:"ホ",ma:"マ",mi:"ミ",mu:"ム",me:"メ",mo:"モ",
+  ya:"ヤ",yu:"ユ",yo:"ヨ",ra:"ラ",ri:"リ",ru:"ル",re:"レ",ro:"ロ",wa:"ワ",
+  ga:"ガ",gi:"ギ",gu:"グ",ge:"ゲ",go:"ゴ",za:"ザ",zu:"ズ",ze:"ゼ",zo:"ゾ",
+  da:"ダ",de:"デ",do:"ド",ba:"バ",bi:"ビ",bu:"ブ",be:"ベ",bo:"ボ",
+  pa:"パ",pi:"ピ",pu:"プ",pe:"ペ",po:"ポ",
+};
 
-async function loadSettings() {
-  try {
-    const s = await (await fetch("/api/settings")).json();
-    $("urls").value = (s.urls || []).join("\n");
-    $("keywords").value = (s.keywords || []).join(", ");
-    if (!(s.urls || []).length) {
-      setStatus("エクスポートした .zip / .ics ファイルを上の枠にドロップしてください（URL連携する場合は下の⚙設定へ）");
+function romajiToKatakana(s) {
+  s = s.toLowerCase();
+  const out = [];
+  let i = 0;
+  while (i < s.length) {
+    const c = s[i];
+    if (s.slice(i, i + 3) === "tch") { out.push("ッ"); i++; continue; }
+    if (i + 1 < s.length && c === s[i + 1] && !"aeiou".includes(c) &&
+        c !== "n" && /[a-z]/.test(c)) { out.push("ッ"); i++; continue; }
+    let matched = false;
+    for (const len of [3, 2]) {
+      const chunk = s.slice(i, i + len);
+      if (ROMAJI_MULTI[chunk]) { out.push(ROMAJI_MULTI[chunk]); i += len; matched = true; break; }
+      if (ROMAJI_BASIC[chunk]) { out.push(ROMAJI_BASIC[chunk]); i += len; matched = true; break; }
     }
-  } catch (e) { /* ignore */ }
-}
-
-async function saveSettings() {
-  const urls = $("urls").value.split("\n").map(s => s.trim()).filter(Boolean);
-  const keywords = $("keywords").value.split(/[,、，]/).map(s => s.trim()).filter(Boolean);
-  const res = await fetch("/api/settings", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ urls, keywords })
-  });
-  if (res.ok) setStatus("設定を保存しました", "ok");
-  else setStatus("設定の保存に失敗しました", "error");
-}
-
-// ---- ファイルアップロード（エクスポートした .ics / .zip）----
-async function fileToB64(f) {
-  const bytes = new Uint8Array(await f.arrayBuffer());
-  let bin = "";
-  for (let i = 0; i < bytes.length; i += 0x8000) {
-    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    if (matched) continue;
+    if (c === "n") { out.push("ン"); i++; continue; }
+    if (c === "h" && out.length) { out.push("ー"); i++; continue; }
+    if (ROMAJI_BASIC[c]) { out.push(ROMAJI_BASIC[c]); i++; continue; }
+    if ("-_. ".includes(c)) { i++; continue; }
+    out.push(c); i++;
   }
-  return btoa(bin);
+  return out.join("");
 }
 
+function nameToLabel(namePart) {
+  if (namePart.toLowerCase().startsWith("vtj-")) namePart = namePart.slice(4);
+  if (/^[A-Za-z\-_.]+$/.test(namePart)) return romajiToKatakana(namePart);
+  return namePart;
+}
+
+function labelFromFilename(name) {
+  let base = name.replace(/\\/g, "/").split("/").pop();
+  for (const suf of [".ics", ".ical"]) {
+    if (base.toLowerCase().endsWith(suf)) base = base.slice(0, -suf.length);
+  }
+  try { base = decodeURIComponent(base); } catch (e) {}
+  if (base.includes("@")) base = base.split("@")[0];
+  return nameToLabel(base.trim());
+}
+
+/* ---------------- ZIP展開（ブラウザ内） ---------------- */
+async function inflateRaw(u8) {
+  const ds = new DecompressionStream("deflate-raw");
+  const stream = new Blob([u8]).stream().pipeThrough(ds);
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+async function unzip(buf) {
+  const u8 = new Uint8Array(buf);
+  const dv = new DataView(buf);
+  let eocd = -1;
+  const min = Math.max(0, u8.length - 22 - 65536);
+  for (let i = u8.length - 22; i >= min; i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error("ZIP形式を認識できません");
+  const count = dv.getUint16(eocd + 10, true);
+  let off = dv.getUint32(eocd + 16, true);
+  const td = new TextDecoder("utf-8");
+  const out = [];
+  for (let k = 0; k < count; k++) {
+    if (dv.getUint32(off, true) !== 0x02014b50) break;
+    const method = dv.getUint16(off + 10, true);
+    const csize = dv.getUint32(off + 20, true);
+    const nlen = dv.getUint16(off + 28, true);
+    const elen = dv.getUint16(off + 30, true);
+    const clen = dv.getUint16(off + 32, true);
+    const lho = dv.getUint32(off + 42, true);
+    const name = td.decode(u8.subarray(off + 46, off + 46 + nlen));
+    const lnlen = dv.getUint16(lho + 26, true);
+    const lelen = dv.getUint16(lho + 28, true);
+    const dstart = lho + 30 + lnlen + lelen;
+    const cdata = u8.slice(dstart, dstart + csize);
+    let data = null;
+    if (method === 0) data = cdata;
+    else if (method === 8) data = await inflateRaw(cdata);
+    if (data !== null) out.push({ name, data });
+    off += 46 + nlen + elen + clen;
+  }
+  return out;
+}
+
+/* ---------------- ICS解析 ---------------- */
+function unfoldLines(text) {
+  const raw = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
+  const lines = [];
+  for (const line of raw) {
+    if ((line.startsWith(" ") || line.startsWith("\t")) && lines.length) {
+      lines[lines.length - 1] += line.slice(1);
+    } else {
+      lines.push(line);
+    }
+  }
+  return lines;
+}
+
+function splitProp(line) {
+  let inQ = false, colon = -1;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') inQ = !inQ;
+    else if (ch === ":" && !inQ) { colon = i; break; }
+  }
+  if (colon < 0) return [null, {}, ""];
+  const head = line.slice(0, colon), value = line.slice(colon + 1);
+  const parts = [];
+  let buf = "";
+  inQ = false;
+  for (const ch of head) {
+    if (ch === '"') { inQ = !inQ; buf += ch; }
+    else if (ch === ";" && !inQ) { parts.push(buf); buf = ""; }
+    else buf += ch;
+  }
+  parts.push(buf);
+  const name = parts[0].toUpperCase();
+  const params = {};
+  for (const p of parts.slice(1)) {
+    const eq = p.indexOf("=");
+    if (eq > 0) params[p.slice(0, eq).toUpperCase()] = p.slice(eq + 1).replace(/"/g, "");
+  }
+  return [name, params, value];
+}
+
+function unescapeText(v) {
+  return v.replace(/\\(.)/g, (m, c) =>
+    (c === "n" || c === "N") ? "\n" : c);
+}
+
+/* ICSの日時 → {ms, allday}（UTC空間で計算・Zは+9hでJSTに） */
+function icsDt(value, params) {
+  value = value.trim();
+  if (params.VALUE === "DATE" || /^\d{8}$/.test(value)) {
+    if (!/^\d{8}/.test(value)) return null;
+    return { ms: Date.UTC(+value.slice(0, 4), +value.slice(4, 6) - 1, +value.slice(6, 8)),
+             allday: true };
+  }
+  const m = value.match(/^(\d{8})T(\d{6})(Z?)$/);
+  if (!m) return null;
+  let ms = Date.UTC(+m[1].slice(0, 4), +m[1].slice(4, 6) - 1, +m[1].slice(6, 8),
+                    +m[2].slice(0, 2), +m[2].slice(2, 4), +m[2].slice(4, 6));
+  if (m[3] === "Z") ms += 9 * 3600000;
+  return { ms, allday: false };
+}
+
+function isoDate(ms) { return new Date(ms).toISOString().slice(0, 10); }
+function hhmm(ms) {
+  const d = new Date(ms);
+  return String(d.getUTCHours()).padStart(2, "0") + ":" +
+         String(d.getUTCMinutes()).padStart(2, "0");
+}
+function dayFloor(ms) { return Math.floor(ms / DAY) * DAY; }
+
+function parseIcs(text) {
+  let calname = "";
+  const events = [];
+  let cur = null;
+  for (const line of unfoldLines(text)) {
+    const [name, params, value] = splitProp(line);
+    if (name === null) continue;
+    if (name === "BEGIN" && value.trim().toUpperCase() === "VEVENT") {
+      cur = { exdates: new Set() };
+      continue;
+    }
+    if (name === "END" && value.trim().toUpperCase() === "VEVENT") {
+      if (cur) events.push(cur);
+      cur = null;
+      continue;
+    }
+    if (!cur) {
+      if (name === "X-WR-CALNAME") calname = unescapeText(value).trim();
+      continue;
+    }
+    if (name === "UID") cur.uid = value.trim();
+    else if (name === "SUMMARY") cur.summary = unescapeText(value).trim();
+    else if (name === "LOCATION") cur.location = unescapeText(value).trim();
+    else if (name === "DESCRIPTION") cur.description = unescapeText(value).trim();
+    else if (name === "STATUS") cur.status = value.trim().toUpperCase();
+    else if (name === "DTSTART") {
+      const dt = icsDt(value, params);
+      if (dt) { cur.dtstart = dt.ms; cur.allday = dt.allday; }
+    } else if (name === "DTEND") {
+      const dt = icsDt(value, params);
+      if (dt) cur.dtend = dt.ms;
+    } else if (name === "RRULE") cur.rrule = value.trim();
+    else if (name === "EXDATE") {
+      for (const v of value.split(",")) {
+        const dt = icsDt(v, params);
+        if (dt) cur.exdates.add(isoDate(dt.ms));
+      }
+    } else if (name === "RECURRENCE-ID") {
+      const dt = icsDt(value, params);
+      if (dt) cur.recurrenceId = isoDate(dt.ms);
+    }
+  }
+  return { calname, events };
+}
+
+/* ---------------- 繰り返し展開 ---------------- */
+const RR_WD = { SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6 };
+
+function parseRrule(text) {
+  const rule = {};
+  for (const part of text.split(";")) {
+    const eq = part.indexOf("=");
+    if (eq > 0) rule[part.slice(0, eq).toUpperCase()] = part.slice(eq + 1);
+  }
+  return rule;
+}
+
+function daysInMonthUTC(ms) {
+  const d = new Date(ms);
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+}
+
+function rruleMatches(dMs, baseMs, rule) {
+  const freq = rule.FREQ || "";
+  const interval = Math.max(1, parseInt(rule.INTERVAL || "1", 10) || 1);
+  const d = new Date(dMs), base = new Date(baseMs);
+  if (freq === "DAILY") return ((dMs - baseMs) / DAY) % interval === 0;
+  if (freq === "WEEKLY") {
+    let wds;
+    if (rule.BYDAY) {
+      wds = rule.BYDAY.split(",").map(x => RR_WD[x]).filter(x => x !== undefined);
+    } else {
+      wds = [base.getUTCDay()];
+    }
+    if (!wds.includes(d.getUTCDay())) return false;
+    const weekStart = ms => ms - ((new Date(ms).getUTCDay() + 6) % 7) * DAY;
+    return (((weekStart(dMs) - weekStart(baseMs)) / DAY / 7) % interval) === 0;
+  }
+  if (freq === "MONTHLY") {
+    const mdiff = (d.getUTCFullYear() - base.getUTCFullYear()) * 12 +
+                  (d.getUTCMonth() - base.getUTCMonth());
+    if (mdiff % interval !== 0) return false;
+    if (rule.BYDAY) {
+      for (const spec of rule.BYDAY.split(",")) {
+        const m = spec.match(/^(-?\d+)?([A-Z]{2})$/);
+        if (!m || RR_WD[m[2]] === undefined) continue;
+        if (d.getUTCDay() !== RR_WD[m[2]]) continue;
+        if (m[1] === undefined) return true;
+        const n = parseInt(m[1], 10);
+        if (n > 0 && Math.floor((d.getUTCDate() - 1) / 7) + 1 === n) return true;
+        if (n < 0 && Math.floor((daysInMonthUTC(dMs) - d.getUTCDate()) / 7) + 1 === -n) return true;
+      }
+      return false;
+    }
+    if (rule.BYMONTHDAY) {
+      const days = rule.BYMONTHDAY.split(",").map(x => parseInt(x, 10));
+      return days.includes(d.getUTCDate());
+    }
+    return d.getUTCDate() === base.getUTCDate();
+  }
+  if (freq === "YEARLY") {
+    return d.getUTCMonth() === base.getUTCMonth() &&
+           d.getUTCDate() === base.getUTCDate() &&
+           (d.getUTCFullYear() - base.getUTCFullYear()) % interval === 0;
+  }
+  return false;
+}
+
+function expandEvent(ev, winStartMs, winEndMs, overrideSkip) {
+  if (ev.dtstart === undefined) return [];
+  const allday = !!ev.allday;
+  const baseDateMs = dayFloor(ev.dtstart);
+  const timeOfs = ev.dtstart - baseDateMs;
+
+  let duration;
+  if (ev.dtend !== undefined) {
+    duration = ev.dtend - ev.dtstart;
+    if (duration < 0) duration = 0;
+  } else {
+    duration = allday ? DAY : 0;
+  }
+
+  const occurrences = [];
+  if (!ev.rrule) {
+    occurrences.push(baseDateMs);
+  } else {
+    const rule = parseRrule(ev.rrule);
+    let count = null;
+    if (rule.COUNT) {
+      const c = parseInt(rule.COUNT, 10);
+      if (!isNaN(c)) count = c;
+    }
+    let untilMs = null;
+    if (rule.UNTIL) {
+      const u = icsDt(rule.UNTIL, {});
+      if (u) untilMs = dayFloor(u.ms);
+    }
+    let matched = 0;
+    let d = baseDateMs;
+    let steps = 0;
+    while (d <= winEndMs && steps < 15000) {
+      steps++;
+      if (d >= baseDateMs && rruleMatches(d, baseDateMs, rule)) {
+        if (untilMs !== null && d > untilMs) break;
+        matched++;
+        if (count !== null && matched > count) break;
+        occurrences.push(d);
+      }
+      d += DAY;
+    }
+  }
+
+  const results = [];
+  for (const od of occurrences) {
+    const iso = isoDate(od);
+    if (ev.exdates.has(iso)) continue;
+    if (overrideSkip.has(iso)) continue;
+    let start, endIncl;
+    if (allday) {
+      start = od;
+      endIncl = od + duration - DAY;
+      if (endIncl < od) endIncl = od;
+    } else {
+      start = od + timeOfs;
+      endIncl = start + duration;
+    }
+    const sDate = allday ? start : dayFloor(start);
+    const eDate = allday ? endIncl : dayFloor(endIncl);
+    if (eDate < winStartMs || sDate > winEndMs) continue;
+    results.push({ start, end: endIncl, allday });
+  }
+  return results;
+}
+
+/* ---------------- 抽出 ---------------- */
+function matchKeyword(ev, keywords) {
+  const main = ev.summary || "", sub = ev.description || "";
+  for (const kw of keywords) if (kw && main.includes(kw)) return kw;
+  for (const kw of keywords) if (kw && sub.includes(kw)) return kw;
+  return null;
+}
+
+function collectEvents(sources, monthStr, keywords) {
+  const y = +monthStr.slice(0, 4), m = +monthStr.slice(5, 7);
+  const winStart = Date.UTC(y, m - 1, 1);
+  const winEnd = Date.UTC(y, m, 0);   // 月末日
+  const results = [];
+  const errors = [];
+
+  for (const src of sources) {
+    let parsed;
+    try {
+      parsed = parseIcs(src.text);
+    } catch (e) {
+      errors.push(`${src.label || src.fileName}: 解析失敗`);
+      continue;
+    }
+    const calLabel = src.label || parsed.calname || "カレンダー";
+
+    const overrides = {};
+    for (const ev of parsed.events) {
+      if (ev.recurrenceId && ev.uid) {
+        (overrides[ev.uid] = overrides[ev.uid] || new Set()).add(ev.recurrenceId);
+      }
+    }
+
+    for (const ev of parsed.events) {
+      if (ev.status === "CANCELLED") continue;
+      const kind = matchKeyword(ev, keywords);
+      if (kind === null) continue;
+      const skip = (ev.rrule && ev.uid && overrides[ev.uid]) || new Set();
+      for (const occ of expandEvent(ev, winStart, winEnd, skip)) {
+        const sIso = isoDate(occ.allday ? occ.start : dayFloor(occ.start));
+        const eIso = isoDate(occ.allday ? occ.end : dayFloor(occ.end));
+        results.push({
+          date: sIso,
+          end_date: eIso !== sIso ? eIso : "",
+          all_day: occ.allday,
+          start_time: occ.allday ? "" : hhmm(occ.start),
+          end_time: occ.allday ? "" : hhmm(occ.end),
+          kind,
+          title: ev.summary || "(無題)",
+          location: ev.location || "",
+          description: ev.description || "",
+          calendar: calLabel,
+        });
+      }
+    }
+  }
+
+  const seen = new Set();
+  const unique = [];
+  for (const r of results) {
+    const key = [r.date, r.start_time, r.title, r.calendar].join("|");
+    if (seen.has(key)) continue;
+    seen.add(key);
+    unique.push(r);
+  }
+  unique.sort((a, b) =>
+    a.date.localeCompare(b.date) ||
+    (a.all_day === b.all_day ? 0 : a.all_day ? -1 : 1) ||
+    a.start_time.localeCompare(b.start_time));
+  return { events: unique, errors };
+}
+
+/* ---------------- 設定 ---------------- */
+function loadKeywords() {
+  try {
+    const v = JSON.parse(localStorage.getItem(LS_KEY) || "null");
+    if (Array.isArray(v) && v.length) return v;
+  } catch (e) {}
+  return DEFAULT_KEYWORDS.slice();
+}
+
+function saveSettings() {
+  const kws = $("keywords").value.split(/[,、，]/).map(s => s.trim()).filter(Boolean);
+  const val = kws.length ? kws : DEFAULT_KEYWORDS.slice();
+  try { localStorage.setItem(LS_KEY, JSON.stringify(val)); } catch (e) {}
+  $("keywords").value = val.join(", ");
+  setStatus("設定を保存しました（この端末のブラウザに保存されます）", "ok");
+}
+
+/* ---------------- ファイル読み込み ---------------- */
 async function addFiles(list) {
   for (const f of list) {
     const name = f.name || "ファイル";
@@ -351,53 +749,84 @@ async function addFiles(list) {
       setStatus(`${name} は対象外です（.ics / .zip のみ）`, "error");
       continue;
     }
-    uploadedFiles = uploadedFiles.filter(x => x.name !== name);
-    uploadedFiles.push({ name, b64: await fileToB64(f) });
+    try {
+      uploadedSources = uploadedSources.filter(x => x.fileName !== name);
+      if (/\.zip$/i.test(name)) {
+        if (typeof DecompressionStream === "undefined") {
+          setStatus("このブラウザはzipの直接読み込みに対応していません。zipを解凍して .ics ファイルをドロップしてください。", "error");
+          continue;
+        }
+        const entries = await unzip(await f.arrayBuffer());
+        const icsEntries = entries.filter(e => e.name.toLowerCase().endsWith(".ics"));
+        if (!icsEntries.length) {
+          setStatus(`${name}: zip内に .ics ファイルがありません`, "error");
+          continue;
+        }
+        const td = new TextDecoder("utf-8");
+        for (const e of icsEntries) {
+          uploadedSources.push({
+            fileName: name,
+            label: labelFromFilename(e.name),
+            text: td.decode(e.data),
+          });
+        }
+      } else {
+        uploadedSources.push({
+          fileName: name,
+          label: labelFromFilename(name),
+          text: await f.text(),
+        });
+      }
+    } catch (e) {
+      setStatus(`${name}: 読み込み失敗（${e.message}）`, "error");
+      continue;
+    }
   }
   renderFileChips();
-  if (uploadedFiles.length) setStatus(`ファイル ${uploadedFiles.length} 件を読み込みました。「予定を取得」を押してください`, "ok");
+  const n = new Set(uploadedSources.map(s => s.fileName)).size;
+  if (n) setStatus(`ファイル ${n} 件を読み込みました。「予定表を作成」を押してください`, "ok");
 }
 
 function removeFile(name) {
-  uploadedFiles = uploadedFiles.filter(x => x.name !== name);
+  uploadedSources = uploadedSources.filter(x => x.fileName !== name);
   renderFileChips();
 }
 
 function renderFileChips() {
-  $("fileChips").innerHTML = uploadedFiles.map(f =>
-    `<span class="filechip">📄 ${esc(f.name)}<b onclick="event.stopPropagation();removeFile('${esc(f.name)}')" title="削除">✕</b></span>`
+  const names = [...new Set(uploadedSources.map(s => s.fileName))];
+  $("fileChips").innerHTML = names.map(n =>
+    `<span class="filechip">📄 ${esc(n)}<b data-n="${esc(n)}" title="削除">✕</b></span>`
   ).join("");
-}
-
-async function fetchEvents() {
-  const month = $("month").value;
-  if (!month) { setStatus("対象月を選択してください", "error"); return; }
-  $("btnFetch").disabled = true;
-  setStatus("予定を取得中…");
-  try {
-    const res = await fetch("/api/events", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ month, files: uploadedFiles })
-    });
-    const data = await res.json();
-    if (!res.ok) { setStatus(data.error || "取得に失敗しました", "error"); return; }
-    currentEvents = data.events || [];
-    currentMonth = month;
-    render(data);
-    let msg = `${currentEvents.length} 件の予定を抽出しました`;
-    if ((data.errors || []).length) msg += "／⚠ " + data.errors.join("；");
-    setStatus(msg, (data.errors || []).length ? "error" : "ok");
-  } catch (e) {
-    setStatus("サーバーに接続できません。「外出予定表起動.bat」をダブルクリックして起動し、開いた画面（http://localhost:8769）で操作してください。", "error");
-  } finally {
-    $("btnFetch").disabled = false;
+  for (const el of $("fileChips").querySelectorAll("b[data-n]")) {
+    el.onclick = ev => { ev.stopPropagation(); removeFile(el.dataset.n); };
   }
 }
 
-function esc(s) {
-  return String(s).replace(/[&<>"]/g,
-    c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+/* ---------------- 予定表の作成・表示 ---------------- */
+function generate() {
+  const month = $("month").value;
+  if (!month) { setStatus("対象月を選択してください", "error"); return; }
+  if (!uploadedSources.length) {
+    setStatus("先にエクスポートした .zip / .ics ファイルをドロップしてください", "error");
+    return;
+  }
+  lastKeywords = loadKeywords();
+  currentMonth = month;
+  const { events, errors } = collectEvents(uploadedSources, month, lastKeywords);
+  currentEvents = events;
+  currentView = "__all__";
+  renderTabs();
+  renderSheet();
+  $("resultCard").style.display = "";
+  let msg = `${events.length} 件の予定を抽出しました`;
+  if (errors.length) msg += "／⚠ " + errors.join("；");
+  setStatus(msg, errors.length ? "error" : "ok");
+}
+
+function fmtDate(iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  const wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  return { text: `${m}/${d}(${WD[wd]})`, wd };
 }
 
 function personsList() {
@@ -488,14 +917,6 @@ function renderSheet() {
   $("btnPrintAll").disabled = !(currentEvents.length && personsList().length > 1);
 }
 
-function render(data) {
-  lastKeywords = data.keywords || [];
-  currentView = "__all__";
-  renderTabs();
-  renderSheet();
-  $("resultCard").style.display = "";
-}
-
 function printAll() {
   const persons = personsList();
   if (!persons.length) return;
@@ -522,7 +943,7 @@ function downloadCsv() {
   const rows = [["日付", "曜日", "時間", "区分", "担当", "予定", "場所", "備考"]];
   for (const ev of evs) {
     const [y, m, d] = ev.date.split("-").map(Number);
-    const wd = WD[new Date(y, m - 1, d).getDay()];
+    const wd = WD[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
     let dateText = `${m}/${d}`;
     if (ev.end_date) {
       const [, m2, d2] = ev.end_date.split("-").map(Number);
@@ -544,14 +965,11 @@ function downloadCsv() {
   URL.revokeObjectURL(a.href);
 }
 
-// 初期化: 対象月は今月
+/* ---------------- 初期化 ---------------- */
 (function init() {
   const now = new Date();
   $("month").value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-  if (location.protocol === "file:") {
-    setStatus("このページはファイルとして直接開かれています。「外出予定表起動.bat」をダブルクリックして起動してください。", "error");
-    return;
-  }
+  $("keywords").value = loadKeywords().join(", ");
   const dz = $("dropzone");
   dz.addEventListener("click", () => $("fileInput").click());
   $("fileInput").addEventListener("change", e => {
@@ -565,7 +983,6 @@ function downloadCsv() {
     dz.classList.remove("drag");
     addFiles(e.dataTransfer.files);
   });
-  loadSettings();
 })();
 </script>
 </body>
