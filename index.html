@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>外出予定表</title>
+<style>
+  :root {
+    --navy-900: #131f33; --navy-800: #1b2c47; --navy-700: #24395c;
+    --navy-600: #2e486f;
+    --gold: #b08d44; --gold-light: #cfb076;
+    --ink: #212936; --ink-2: #5b6472; --ink-3: #8a93a1;
+    --line: #dde2e9; --line-strong: #c4ccd6;
+    --bg: #f0f2f5; --card: #ffffff;
+    --sat: #2f5f96; --sun: #a34040;
+    --ok: #2e6b45; --err: #a34040;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Yu Gothic UI", "Meiryo", "Hiragino Kaku Gothic ProN", sans-serif;
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1020px; margin: 0 auto; padding: 20px 16px 40px; }
+
+  /* ---- ヘッダー ---- */
+  header.appbar {
+    background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-700) 100%);
+    color: #fff; padding: 18px 28px;
+    display: flex; align-items: center; gap: 14px;
+    border-bottom: 3px solid var(--gold);
+  }
+  header.appbar h1 {
+    margin: 0; font-size: 20px; font-weight: 600; letter-spacing: .06em;
+    white-space: nowrap;
+  }
+  header.appbar .sub {
+    font-size: 12px; color: #b9c4d6; letter-spacing: .03em;
+    border-left: 1px solid rgba(255,255,255,.25); padding-left: 14px;
+  }
+  header.appbar a { transition: opacity .15s; opacity: .85; }
+  header.appbar a:hover { opacity: 1; }
+
+  /* ---- カード ---- */
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 20px 24px; margin-top: 16px;
+    box-shadow: 0 1px 3px rgba(16, 24, 40, .05);
+  }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .controls label {
+    font-weight: 600; color: var(--navy-700); font-size: 14px;
+    letter-spacing: .04em;
+  }
+  input[type="month"], input[type="text"], textarea {
+    border: 1px solid var(--line-strong); border-radius: 6px; padding: 8px 12px;
+    font-size: 15px; font-family: inherit; color: var(--ink);
+    background: #fff; transition: border-color .15s, box-shadow .15s;
+  }
+  input:focus, textarea:focus {
+    outline: none; border-color: var(--navy-600);
+    box-shadow: 0 0 0 3px rgba(36, 57, 92, .12);
+  }
+  textarea { width: 100%; resize: vertical; }
+  button {
+    border: none; border-radius: 6px; padding: 9px 20px; font-size: 14px;
+    cursor: pointer; font-family: inherit; font-weight: 600;
+    letter-spacing: .05em; transition: background .15s, box-shadow .15s;
+  }
+  button.primary {
+    background: var(--navy-800); color: #fff;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .2);
+  }
+  button.primary:hover { background: var(--navy-600); }
+  button.ghost {
+    background: #fff; color: var(--navy-700);
+    border: 1px solid var(--line-strong);
+  }
+  button.ghost:hover { background: #f4f6f9; border-color: var(--navy-600); }
+  button:disabled { opacity: .45; cursor: default; box-shadow: none; }
+  button:disabled:hover { background: var(--navy-800); }
+  button.ghost:disabled:hover { background: #fff; border-color: var(--line-strong); }
+
+  /* ---- 設定 ---- */
+  details.settings summary {
+    cursor: pointer; font-weight: 600; color: var(--navy-700);
+    letter-spacing: .03em;
+  }
+  details.settings summary:hover { color: var(--navy-600); }
+  .settings .row { margin-top: 14px; }
+  .settings .row > label { font-size: 13px; color: var(--ink-2); font-weight: 600; }
+  .settings .hint {
+    background: #f7f8fa; border-left: 3px solid var(--gold);
+    padding: 12px 16px; font-size: 13px; margin-top: 14px; line-height: 1.8;
+    color: var(--ink-2); border-radius: 0 6px 6px 0;
+  }
+  .settings .hint b { color: var(--navy-700); }
+  .settings .hint ol { margin: 4px 0 0 18px; padding: 0; }
+
+  /* ---- ファイルドロップ ---- */
+  .dropzone {
+    margin-top: 14px; border: 1.5px dashed var(--line-strong); border-radius: 8px;
+    padding: 16px; text-align: center; color: var(--ink-2); cursor: pointer;
+    font-size: 13.5px; background: #fafbfc;
+    transition: border-color .15s, background .15s;
+  }
+  .dropzone:hover { border-color: var(--navy-600); background: #f5f7fa; }
+  .dropzone.drag { border-color: var(--gold); background: #faf6ec; }
+  .dropzone b { color: var(--navy-700); }
+  .filechips { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px;
+               justify-content: center; }
+  .filechip {
+    background: var(--navy-800); color: #fff; border-radius: 4px;
+    padding: 4px 12px; font-size: 12.5px; display: inline-flex; gap: 8px;
+    align-items: center; letter-spacing: .02em;
+  }
+  .filechip b { cursor: pointer; color: var(--gold-light); font-weight: 700; }
+  .filechip b:hover { color: #fff; }
+  #status { margin-top: 12px; font-size: 13.5px; color: var(--ink-2); }
+  #status.error { color: var(--err); font-weight: 600; }
+  #status.ok { color: var(--ok); font-weight: 600; }
+
+  /* ---- 予定表（帳票） ---- */
+  #resultCard { border-top: 4px solid var(--navy-800); }
+  .sheet-head {
+    display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap;
+    margin-bottom: 14px; padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .sheet-head h2 {
+    margin: 0; font-size: 24px; font-weight: 600; letter-spacing: .12em;
+    color: var(--navy-900);
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", "MS Mincho", serif;
+  }
+  .sheet-head .meta { font-size: 12px; color: var(--ink-3); letter-spacing: .03em; }
+  table.sheet { width: 100%; border-collapse: collapse; }
+  table.sheet th, table.sheet td {
+    border: 1px solid var(--line-strong); padding: 7px 10px; font-size: 13.5px;
+    vertical-align: top; text-align: left;
+  }
+  table.sheet th {
+    background: var(--navy-800); color: #fff; white-space: nowrap;
+    font-weight: 600; font-size: 12.5px; letter-spacing: .12em;
+    padding: 8px 10px; border-color: var(--navy-700);
+  }
+  table.sheet tbody tr:nth-child(even) { background: #f6f8fa; }
+  td.c-date { white-space: nowrap; font-weight: 600; width: 96px;
+              color: var(--navy-900); }
+  td.c-time { white-space: nowrap; width: 105px; color: var(--ink-2);
+              font-variant-numeric: tabular-nums; }
+  td.c-kind { white-space: nowrap; width: 68px; text-align: center; }
+  td.c-who  { white-space: nowrap; width: 92px; font-weight: 600;
+              color: var(--navy-700); }
+  td.c-loc  { width: 185px; color: var(--ink-2); }
+  tr.sat td.c-date { color: var(--sat); }
+  tr.sun td.c-date { color: var(--sun); }
+  .badge {
+    display: inline-block; padding: 2px 9px; border-radius: 3px;
+    font-size: 11.5px; font-weight: 600; color: #fff; background: #6f7a88;
+    letter-spacing: .1em;
+  }
+  .badge[data-k="訪指"] { background: #2f5f96; }
+  .badge[data-k="定面"] { background: #2e6b45; }
+  .badge[data-k="外出"] { background: #a8701e; }
+  .badge[data-k="監査"] { background: #a34040; }
+  .badge[data-k="訪問"] { background: #5d5390; }
+  .badge[data-k="送迎"] { background: #2b6f79; }
+  .memo { color: var(--ink-3); font-size: 12px; white-space: pre-wrap; }
+  .empty { text-align: center; color: var(--ink-3); padding: 36px 0;
+           letter-spacing: .05em; }
+
+  /* ---- 個人別タブ ---- */
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .tab {
+    padding: 6px 16px; border: 1px solid var(--line-strong); border-radius: 5px;
+    background: #fff; cursor: pointer; font-size: 13px; color: var(--ink-2);
+    font-weight: 600; letter-spacing: .03em; user-select: none;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .tab:hover { border-color: var(--navy-600); color: var(--navy-700); }
+  .tab.active { background: var(--navy-800); color: #fff;
+                border-color: var(--navy-800); }
+
+  /* ---- 個人別一括印刷 ---- */
+  #batchArea { display: none; }
+
+  /* ---- 印刷（フォーマル帳票） ---- */
+  @media print {
+    body { background: #fff; }
+    .no-print { display: none !important; }
+    .card { border: none; padding: 0; margin: 0; box-shadow: none;
+            border-radius: 0; }
+    #resultCard { border-top: none; }
+    .wrap { max-width: none; padding: 0; }
+    .sheet-head { border-bottom: 2px solid #000; }
+    .sheet-head h2 { color: #000; }
+    .sheet-head .meta { color: #333; }
+    table.sheet th {
+      background: #fff !important; color: #000; border: 1px solid #000;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    table.sheet td { border: 1px solid #000; font-size: 11.5px;
+                     padding: 4px 6px; }
+    table.sheet tbody tr:nth-child(even) { background: #fff; }
+    td.c-date, td.c-who { color: #000; }
+    tr.sat td.c-date, tr.sun td.c-date { color: #000; }
+    .badge { color: #000; background: none !important; border: 1px solid #000;
+             border-radius: 3px; padding: 0 5px; }
+    .memo { color: #333; }
+    /* 個人別一括印刷: 通常表示を隠して1人1ページで出力 */
+    body.batch-print .card { display: none !important; }
+    body.batch-print #batchArea { display: block; }
+    #batchArea .batch-sheet { page-break-after: always; }
+    #batchArea .batch-sheet:last-child { page-break-after: auto; }
+  }
+</style>
+</head>
+<body>
+<header class="appbar no-print">
+  <h1>📅 外出予定表</h1>
+  <span class="sub">Googleカレンダーから 訪指・定面・外出・監査・訪問・送迎 の予定を抽出</span>
+  <a href="/manual" target="_blank" style="margin-left:auto;color:#fff;font-size:14px;white-space:nowrap">📖 使い方</a>
+</header>
+
+<div class="wrap">
+
+  <div class="card no-print">
+    <div class="controls">
+      <label for="month">対象月</label>
+      <input type="month" id="month">
+      <button class="primary" id="btnFetch" onclick="fetchEvents()">予定を取得</button>
+      <button class="ghost" id="btnPrint" onclick="window.print()" disabled>🖨 印刷</button>
+      <button class="ghost" id="btnPrintAll" onclick="printAll()" disabled>🖨 個人別一括印刷</button>
+      <button class="ghost" id="btnCsv" onclick="downloadCsv()" disabled>⬇ CSV保存</button>
+    </div>
+    <div class="dropzone" id="dropzone">
+      📂 Googleカレンダーからエクスポートした <b>.zip / .ics</b> ファイルをここにドロップ（クリックで選択も可）
+      <div class="filechips" id="fileChips"></div>
+    </div>
+    <input type="file" id="fileInput" accept=".ics,.zip" multiple hidden>
+    <div id="status"></div>
+  </div>
+
+  <div class="card no-print">
+    <details class="settings" id="settingsBox">
+      <summary>⚙ 設定（カレンダーURL・抽出キーワード）</summary>
+      <div class="row">
+        <label>GoogleカレンダーのiCal URL（1行に1つ。「表示名|URL」の形式も可）</label>
+        <textarea id="urls" rows="3" placeholder="例）杉山|https://calendar.google.com/calendar/ical/～/private-～/basic.ics"></textarea>
+      </div>
+      <div class="row">
+        <label>抽出キーワード（カンマ区切り）</label><br>
+        <input type="text" id="keywords" style="width:100%" placeholder="訪指, 定面, 外出, 監査, 訪問, 送迎">
+      </div>
+      <div class="row">
+        <button class="primary" onclick="saveSettings()">設定を保存</button>
+      </div>
+      <div class="hint">
+        <b>方法① ファイルでの取り込み（企業アカウントでURLが使えない場合はこちら）</b>
+        <ol>
+          <li>パソコンで <b>Googleカレンダー</b> を開く → 右上の歯車 →「設定」</li>
+          <li>左側の <b>「インポート / エクスポート」</b> →「エクスポート」ボタンを押す</li>
+          <li>zipファイルがダウンロードされる → <b>そのまま画面上部の点線枠にドロップ</b>（解凍不要）</li>
+          <li>対象月を選んで「予定を取得」</li>
+        </ol>
+        ※ 他の人の予定は、本人にエクスポートしてもらい zip をチャット等で送ってもらってください。<br><br>
+        <b>方法② URL連携（限定公開URLが使える場合のみ・1回設定すれば自動）</b>
+        <ol>
+          <li>Googleカレンダーの設定 →「マイカレンダーの設定」→ 対象カレンダー</li>
+          <li>「カレンダーの統合」内の <b>「iCal形式の限定公開URL」</b>（private-〜を含むURL）をコピー</li>
+          <li>上の欄に貼り付けて「設定を保存」</li>
+        </ol>
+        ※ 企業アカウントでは管理者設定により表示されないことがあります。その場合は方法①を使ってください。
+      </div>
+    </details>
+  </div>
+
+  <div class="card" id="resultCard" style="display:none">
+    <div class="tabs no-print" id="personTabs" style="display:none"></div>
+    <div class="sheet-head">
+      <h2 id="sheetTitle">外出予定表</h2>
+      <span class="meta" id="sheetMeta"></span>
+    </div>
+    <div id="resultBody"></div>
+  </div>
+
+  <div id="batchArea"></div>
+
+</div>
+
+<script>
+let currentEvents = [];
+let currentMonth = "";
+let currentView = "__all__";   // "__all__" または担当者名
+let lastKeywords = [];
+let uploadedFiles = [];  // {name, b64}
+const WD = ["日", "月", "火", "水", "木", "金", "土"];
+
+function $(id) { return document.getElementById(id); }
+
+function setStatus(msg, cls) {
+  const el = $("status");
+  el.textContent = msg || "";
+  el.className = cls || "";
+}
+
+function fmtDate(iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  const wd = new Date(y, m - 1, d).getDay();
+  return { text: `${m}/${d}(${WD[wd]})`, wd };
+}
+
+async function loadSettings() {
+  try {
+    const s = await (await fetch("/api/settings")).json();
+    $("urls").value = (s.urls || []).join("\n");
+    $("keywords").value = (s.keywords || []).join(", ");
+    if (!(s.urls || []).length) {
+      setStatus("エクスポートした .zip / .ics ファイルを上の枠にドロップしてください（URL連携する場合は下の⚙設定へ）");
+    }
+  } catch (e) { /* ignore */ }
+}
+
+async function saveSettings() {
+  const urls = $("urls").value.split("\n").map(s => s.trim()).filter(Boolean);
+  const keywords = $("keywords").value.split(/[,、，]/).map(s => s.trim()).filter(Boolean);
+  const res = await fetch("/api/settings", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ urls, keywords })
+  });
+  if (res.ok) setStatus("設定を保存しました", "ok");
+  else setStatus("設定の保存に失敗しました", "error");
+}
+
+// ---- ファイルアップロード（エクスポートした .ics / .zip）----
+async function fileToB64(f) {
+  const bytes = new Uint8Array(await f.arrayBuffer());
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(bin);
+}
+
+async function addFiles(list) {
+  for (const f of list) {
+    const name = f.name || "ファイル";
+    if (!/\.(ics|zip)$/i.test(name)) {
+      setStatus(`${name} は対象外です（.ics / .zip のみ）`, "error");
+      continue;
+    }
+    uploadedFiles = uploadedFiles.filter(x => x.name !== name);
+    uploadedFiles.push({ name, b64: await fileToB64(f) });
+  }
+  renderFileChips();
+  if (uploadedFiles.length) setStatus(`ファイル ${uploadedFiles.length} 件を読み込みました。「予定を取得」を押してください`, "ok");
+}
+
+function removeFile(name) {
+  uploadedFiles = uploadedFiles.filter(x => x.name !== name);
+  renderFileChips();
+}
+
+function renderFileChips() {
+  $("fileChips").innerHTML = uploadedFiles.map(f =>
+    `<span class="filechip">📄 ${esc(f.name)}<b onclick="event.stopPropagation();removeFile('${esc(f.name)}')" title="削除">✕</b></span>`
+  ).join("");
+}
+
+async function fetchEvents() {
+  const month = $("month").value;
+  if (!month) { setStatus("対象月を選択してください", "error"); return; }
+  $("btnFetch").disabled = true;
+  setStatus("予定を取得中…");
+  try {
+    const res = await fetch("/api/events", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ month, files: uploadedFiles })
+    });
+    const data = await res.json();
+    if (!res.ok) { setStatus(data.error || "取得に失敗しました", "error"); return; }
+    currentEvents = data.events || [];
+    currentMonth = month;
+    render(data);
+    let msg = `${currentEvents.length} 件の予定を抽出しました`;
+    if ((data.errors || []).length) msg += "／⚠ " + data.errors.join("；");
+    setStatus(msg, (data.errors || []).length ? "error" : "ok");
+  } catch (e) {
+    setStatus("サーバーに接続できません。「外出予定表起動.bat」をダブルクリックして起動し、開いた画面（http://localhost:8769）で操作してください。", "error");
+  } finally {
+    $("btnFetch").disabled = false;
+  }
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"]/g,
+    c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+
+function personsList() {
+  const seen = [];
+  for (const ev of currentEvents) {
+    const c = ev.calendar || "（不明）";
+    if (!seen.includes(c)) seen.push(c);
+  }
+  return seen;
+}
+
+function viewEvents() {
+  if (currentView === "__all__") return currentEvents;
+  return currentEvents.filter(ev => (ev.calendar || "（不明）") === currentView);
+}
+
+function monthLabel() {
+  const [y, m] = currentMonth.split("-").map(Number);
+  return `${y}年${m}月`;
+}
+
+function metaLine() {
+  return `抽出条件: ${lastKeywords.join("・")}　作成日: ${new Date().toLocaleDateString("ja-JP")}`;
+}
+
+function buildTableHTML(evs, showWho) {
+  if (!evs.length) return `<div class="empty">該当する予定はありませんでした</div>`;
+  let html = `<table class="sheet"><thead><tr>
+    <th>日付</th><th>時間</th><th>区分</th>${showWho ? "<th>担当</th>" : ""}<th>予定</th><th>場所</th><th>備考</th>
+  </tr></thead><tbody>`;
+  for (const ev of evs) {
+    const d = fmtDate(ev.date);
+    let dateText = d.text;
+    if (ev.end_date) dateText += "〜" + fmtDate(ev.end_date).text;
+    const time = ev.all_day ? "終日"
+      : (ev.start_time + (ev.end_time && ev.end_time !== ev.start_time ? "〜" + ev.end_time : ""));
+    const cls = d.wd === 0 ? "sun" : d.wd === 6 ? "sat" : "";
+    const memo = (ev.description || "").split("\n").slice(0, 2).join("\n").slice(0, 120);
+    html += `<tr class="${cls}">
+      <td class="c-date">${esc(dateText)}</td>
+      <td class="c-time">${esc(time)}</td>
+      <td class="c-kind"><span class="badge" data-k="${esc(ev.kind)}">${esc(ev.kind)}</span></td>
+      ${showWho ? `<td class="c-who">${esc(ev.calendar || "")}</td>` : ""}
+      <td>${esc(ev.title)}</td>
+      <td class="c-loc">${esc(ev.location || "")}</td>
+      <td><span class="memo">${esc(memo)}</span></td>
+    </tr>`;
+  }
+  html += "</tbody></table>";
+  return html;
+}
+
+function renderTabs() {
+  const persons = personsList();
+  const tabs = $("personTabs");
+  if (persons.length <= 1) {
+    tabs.innerHTML = "";
+    tabs.style.display = "none";
+    return;
+  }
+  tabs.style.display = "";
+  let html = `<span class="tab${currentView === "__all__" ? " active" : ""}" data-p="__all__">全員（${currentEvents.length}件）</span>`;
+  for (const p of persons) {
+    const n = currentEvents.filter(ev => (ev.calendar || "（不明）") === p).length;
+    html += `<span class="tab${currentView === p ? " active" : ""}" data-p="${esc(p)}">${esc(p)}（${n}件）</span>`;
+  }
+  tabs.innerHTML = html;
+  for (const el of tabs.querySelectorAll(".tab")) {
+    el.onclick = () => selectTab(el.dataset.p);
+  }
+}
+
+function selectTab(v) {
+  currentView = v;
+  renderTabs();
+  renderSheet();
+}
+
+function renderSheet() {
+  const evs = viewEvents();
+  const isAll = currentView === "__all__";
+  $("sheetTitle").textContent =
+    `外出予定表（${monthLabel()}）` + (isAll ? "" : `　${currentView}`);
+  $("sheetMeta").textContent = metaLine();
+  $("resultBody").innerHTML = buildTableHTML(evs, isAll);
+  $("btnPrint").disabled = !evs.length;
+  $("btnCsv").disabled = !evs.length;
+  $("btnPrintAll").disabled = !(currentEvents.length && personsList().length > 1);
+}
+
+function render(data) {
+  lastKeywords = data.keywords || [];
+  currentView = "__all__";
+  renderTabs();
+  renderSheet();
+  $("resultCard").style.display = "";
+}
+
+function printAll() {
+  const persons = personsList();
+  if (!persons.length) return;
+  const area = $("batchArea");
+  area.innerHTML = persons.map(p => {
+    const evs = currentEvents.filter(ev => (ev.calendar || "（不明）") === p);
+    return `<div class="batch-sheet">
+      <div class="sheet-head">
+        <h2>外出予定表（${monthLabel()}）　${esc(p)}</h2>
+        <span class="meta">${esc(metaLine())}</span>
+      </div>
+      ${buildTableHTML(evs, false)}
+    </div>`;
+  }).join("");
+  document.body.classList.add("batch-print");
+  window.print();
+  document.body.classList.remove("batch-print");
+  area.innerHTML = "";
+}
+
+function downloadCsv() {
+  const evs = viewEvents();
+  if (!evs.length) return;
+  const rows = [["日付", "曜日", "時間", "区分", "担当", "予定", "場所", "備考"]];
+  for (const ev of evs) {
+    const [y, m, d] = ev.date.split("-").map(Number);
+    const wd = WD[new Date(y, m - 1, d).getDay()];
+    let dateText = `${m}/${d}`;
+    if (ev.end_date) {
+      const [, m2, d2] = ev.end_date.split("-").map(Number);
+      dateText += `〜${m2}/${d2}`;
+    }
+    const time = ev.all_day ? "終日"
+      : (ev.start_time + (ev.end_time && ev.end_time !== ev.start_time ? "〜" + ev.end_time : ""));
+    rows.push([dateText, wd, time, ev.kind, ev.calendar || "", ev.title,
+               ev.location || "", (ev.description || "").replace(/\n/g, " ")]);
+  }
+  const csv = rows.map(r =>
+    r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+  const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `外出予定表_${currentMonth}` +
+    (currentView === "__all__" ? "" : `_${currentView}`) + ".csv";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+// 初期化: 対象月は今月
+(function init() {
+  const now = new Date();
+  $("month").value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  if (location.protocol === "file:") {
+    setStatus("このページはファイルとして直接開かれています。「外出予定表起動.bat」をダブルクリックして起動してください。", "error");
+    return;
+  }
+  const dz = $("dropzone");
+  dz.addEventListener("click", () => $("fileInput").click());
+  $("fileInput").addEventListener("change", e => {
+    addFiles(e.target.files);
+    e.target.value = "";
+  });
+  dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("drag"); });
+  dz.addEventListener("dragleave", () => dz.classList.remove("drag"));
+  dz.addEventListener("drop", e => {
+    e.preventDefault();
+    dz.classList.remove("drag");
+    addFiles(e.dataTransfer.files);
+  });
+  loadSettings();
+})();
+</script>
+</body>
+</html>
