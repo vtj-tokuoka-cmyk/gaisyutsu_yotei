@@ -158,12 +158,14 @@
     font-size: 11.5px; font-weight: 600; color: #fff; background: #6f7a88;
     letter-spacing: .1em;
   }
-  .badge[data-k="訪指"] { background: #2f5f96; }
-  .badge[data-k="定面"] { background: #2e6b45; }
-  .badge[data-k="外出"] { background: #a8701e; }
-  .badge[data-k="監査"] { background: #a34040; }
-  .badge[data-k="訪問"] { background: #5d5390; }
-  .badge[data-k="送迎"] { background: #2b6f79; }
+  .badge[data-k="訪指"], .cev[data-k="訪指"] { background: #2f5f96; }
+  .badge[data-k="定面"], .cev[data-k="定面"] { background: #2e6b45; }
+  .badge[data-k="外出"], .cev[data-k="外出"] { background: #a8701e; }
+  .badge[data-k="監査"], .cev[data-k="監査"] { background: #a34040; }
+  .badge[data-k="訪問"], .cev[data-k="訪問"] { background: #5d5390; }
+  .badge[data-k="送迎"], .cev[data-k="送迎"] { background: #2b6f79; }
+  .badge[data-k="面接"], .cev[data-k="面接"] { background: #3f5c78; }
+  .badge[data-k="面談"], .cev[data-k="面談"] { background: #7a6234; }
   .memo { color: var(--ink-3); font-size: 12px; white-space: pre-wrap; }
   .empty { text-align: center; color: var(--ink-3); padding: 36px 0;
            letter-spacing: .05em; }
@@ -180,6 +182,76 @@
                 border-color: var(--navy-800); }
 
   #batchArea { display: none; }
+
+  /* ---- 表示切替（予定表／カレンダー／マネジメント） ---- */
+  .viewswitch {
+    display: inline-flex; border: 1px solid var(--line-strong);
+    border-radius: 6px; overflow: hidden; margin-bottom: 14px;
+  }
+  .vbtn {
+    padding: 7px 18px; font-size: 13px; font-weight: 600; cursor: pointer;
+    color: var(--ink-2); background: #fff; user-select: none;
+    letter-spacing: .03em; border-left: 1px solid var(--line-strong);
+    transition: background .15s, color .15s;
+  }
+  .vbtn:first-child { border-left: none; }
+  .vbtn:hover { background: #f4f6f9; color: var(--navy-700); }
+  .vbtn.active { background: var(--navy-800); color: #fff; }
+
+  /* ---- カレンダービュー ---- */
+  table.cal { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  table.cal th {
+    background: var(--navy-800); color: #fff; font-size: 12px;
+    font-weight: 600; padding: 6px 4px; letter-spacing: .2em;
+    border: 1px solid var(--navy-700);
+  }
+  table.cal th.sun { color: #f2b8b8; }
+  table.cal th.sat { color: #b8d2f2; }
+  table.cal td {
+    border: 1px solid var(--line-strong); vertical-align: top;
+    height: 96px; padding: 4px 5px; font-size: 11px; background: #fff;
+  }
+  table.cal td.othermonth { background: #f3f5f7; }
+  table.cal .dnum { font-weight: 600; font-size: 12px; color: var(--ink); }
+  table.cal td.sun .dnum { color: var(--sun); }
+  table.cal td.sat .dnum { color: var(--sat); }
+  .cev {
+    margin-top: 2px; padding: 1px 5px; border-radius: 3px; color: #fff;
+    font-size: 10.5px; white-space: nowrap; overflow: hidden;
+    text-overflow: ellipsis; background: #6f7a88; line-height: 1.5;
+  }
+
+  /* ---- マネジメント（稼働率） ---- */
+  table.dash { width: 100%; border-collapse: collapse; }
+  table.dash th, table.dash td {
+    border: 1px solid var(--line-strong); padding: 8px 10px;
+    font-size: 13.5px; text-align: center; vertical-align: middle;
+  }
+  table.dash th {
+    background: var(--navy-800); color: #fff; font-weight: 600;
+    font-size: 12px; letter-spacing: .08em; white-space: nowrap;
+  }
+  table.dash td.d-who { font-weight: 600; color: var(--navy-700);
+                        white-space: nowrap; }
+  table.dash tbody tr:nth-child(even) { background: #f6f8fa; }
+  .rbar {
+    position: relative; background: #e8ebf0; border-radius: 4px;
+    height: 20px; min-width: 120px; overflow: hidden;
+  }
+  .rbar .rfill {
+    position: absolute; left: 0; top: 0; bottom: 0;
+    background: linear-gradient(90deg, var(--navy-600), var(--navy-800));
+    border-radius: 4px 0 0 4px;
+  }
+  .rbar span {
+    position: relative; font-size: 11.5px; font-weight: 600;
+    line-height: 20px; color: var(--ink);
+  }
+  .plan-ok { color: var(--ok); font-weight: 600; white-space: nowrap; }
+  .plan-warn { color: #a8701e; font-weight: 600; white-space: nowrap; }
+  .plan-ng { color: var(--err); font-weight: 600; white-space: nowrap; }
+  .dash-note { font-size: 11.5px; color: var(--ink-3); margin-top: 10px;
+               line-height: 1.7; }
 
   @media print {
     body { background: #fff; }
@@ -213,7 +285,7 @@
 <body>
 <header class="appbar no-print">
   <h1>📅 外出予定表</h1>
-  <span class="sub">Googleカレンダーから 訪指・定面・外出・監査・訪問・送迎 の予定を抽出（Web版）</span>
+  <span class="sub">予定表・カレンダー・稼働率をGoogleカレンダーから自動作成（訪指・定面・外出・監査・訪問・送迎・面接・面談）</span>
 </header>
 
 <div class="wrap">
@@ -257,12 +329,21 @@
         <b>複数人分をまとめる場合</b><br>
         各自が上記1〜3でエクスポートしたzipを集めて、まとめてドロップしてください。
         全員の一覧と、名前タブによる個人別の予定表（個別印刷・1人1ページの一括印刷）が使えます。
-        担当者名はファイル名から自動でカタカナ表示されます（例: vtj-tokuoka → トクオカ）。ファイル名は変えないでください。
+        担当者名はファイル名から自動でカタカナ表示されます（例: vtj-tokuoka → トクオカ）。ファイル名は変えないでください。<br><br>
+        <b>3つの表示モード</b><br>
+        <b>📋 予定表</b>: 日付順の一覧（印刷・CSV向け）／
+        <b>📅 カレンダー</b>: 月間カレンダーに全員の予定を色分け表示／
+        <b>📊 マネジメント</b>: 一人ひとりの外出率・内勤率・空き営業日・面接面談件数・予定の計画状況を自動計算
       </div>
     </details>
   </div>
 
   <div class="card" id="resultCard" style="display:none">
+    <div class="viewswitch no-print" id="viewSwitch">
+      <span class="vbtn active" data-v="list">📋 予定表</span>
+      <span class="vbtn" data-v="cal">📅 カレンダー</span>
+      <span class="vbtn" data-v="dash">📊 マネジメント</span>
+    </div>
     <div class="tabs no-print" id="personTabs" style="display:none"></div>
     <div class="sheet-head">
       <h2 id="sheetTitle">外出予定表</h2>
@@ -281,14 +362,16 @@
    外出予定表 Web版 — すべてブラウザ内で処理（サーバー送信なし）
    ============================================================ */
 const DAY = 86400000;
-const DEFAULT_KEYWORDS = ["訪指", "定面", "外出", "監査", "訪問", "送迎"];
+const DEFAULT_KEYWORDS = ["訪指", "定面", "外出", "監査", "訪問", "送迎", "面接", "面談"];
+const MEETING_KINDS = ["面接", "面談"];   // 外出扱いにしない区分（社内・オンライン）
 const WD = ["日", "月", "火", "水", "木", "金", "土"];
-const LS_KEY = "gaishutsu_keywords";
+const LS_KEY = "gaishutsu_keywords_v2";
 
 let uploadedSources = [];   // {fileName, label, text}
 let currentEvents = [];
 let currentMonth = "";
 let currentView = "__all__";
+let currentMode = "list";   // list | cal | dash
 let lastKeywords = [];
 
 function $(id) { return document.getElementById(id); }
@@ -882,6 +965,11 @@ function buildTableHTML(evs, showWho) {
 function renderTabs() {
   const persons = personsList();
   const tabs = $("personTabs");
+  if (currentMode === "dash") {
+    tabs.innerHTML = "";
+    tabs.style.display = "none";
+    return;
+  }
   if (persons.length <= 1) {
     tabs.innerHTML = "";
     tabs.style.display = "none";
@@ -905,16 +993,168 @@ function selectTab(v) {
   renderSheet();
 }
 
+function selectMode(v) {
+  currentMode = v;
+  for (const el of $("viewSwitch").querySelectorAll(".vbtn")) {
+    el.classList.toggle("active", el.dataset.v === v);
+  }
+  renderTabs();
+  renderSheet();
+}
+
+/* 予定の日付範囲を対象月内の日付リストに展開 */
+function eventDays(ev) {
+  const days = [];
+  const end = ev.end_date || ev.date;
+  let ms = Date.UTC(+ev.date.slice(0, 4), +ev.date.slice(5, 7) - 1, +ev.date.slice(8, 10));
+  const endMs = Date.UTC(+end.slice(0, 4), +end.slice(5, 7) - 1, +end.slice(8, 10));
+  let guard = 0;
+  while (ms <= endMs && guard < 62) {
+    const iso = isoDate(ms);
+    if (iso.slice(0, 7) === currentMonth) days.push(iso);
+    ms += DAY;
+    guard++;
+  }
+  return days;
+}
+
+/* 対象月の営業日（土日を除く平日）のISO日付リスト */
+function businessDaysList() {
+  const [y, m] = currentMonth.split("-").map(Number);
+  const dim = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const list = [];
+  for (let d = 1; d <= dim; d++) {
+    const wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+    if (wd !== 0 && wd !== 6) {
+      list.push(`${currentMonth}-${String(d).padStart(2, "0")}`);
+    }
+  }
+  return list;
+}
+
+/* ---------------- カレンダービュー ---------------- */
+function buildCalendarHTML(evs) {
+  const [y, m] = currentMonth.split("-").map(Number);
+  const dim = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const startWd = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
+  const byDay = {};
+  for (const ev of evs) {
+    for (const d of eventDays(ev)) (byDay[d] = byDay[d] || []).push(ev);
+  }
+  const showWho = currentView === "__all__" && personsList().length > 1;
+  let html = `<table class="cal"><thead><tr>` +
+    WD.map((w, i) => `<th class="${i === 0 ? "sun" : i === 6 ? "sat" : ""}">${w}</th>`).join("") +
+    `</tr></thead><tbody><tr>`;
+  let col = 0;
+  for (let i = 0; i < startWd; i++) { html += `<td class="othermonth"></td>`; col++; }
+  for (let day = 1; day <= dim; day++) {
+    const iso = `${currentMonth}-${String(day).padStart(2, "0")}`;
+    const wd = (startWd + day - 1) % 7;
+    const cls = wd === 0 ? "sun" : wd === 6 ? "sat" : "";
+    const items = (byDay[iso] || []).map(ev => {
+      const t = ev.all_day ? "" : ev.start_time + " ";
+      const who = showWho ? `[${ev.calendar}] ` : "";
+      const label = t + who + ev.title;
+      return `<div class="cev" data-k="${esc(ev.kind)}" title="${esc(label)}">${esc(label)}</div>`;
+    }).join("");
+    html += `<td class="${cls}"><div class="dnum">${day}</div>${items}</td>`;
+    col++;
+    if (col === 7 && day !== dim) { html += `</tr><tr>`; col = 0; }
+  }
+  while (col > 0 && col < 7) { html += `<td class="othermonth"></td>`; col++; }
+  html += `</tr></tbody></table>`;
+  return html;
+}
+
+/* ---------------- マネジメント（稼働率・計画状況） ---------------- */
+function personStats(p, bdays, bset) {
+  const evs = currentEvents.filter(ev => (ev.calendar || "（不明）") === p);
+  const outDays = new Set(), busyDays = new Set();
+  let meetCount = 0, lastDate = "";
+  for (const ev of evs) {
+    const isMeet = MEETING_KINDS.includes(ev.kind);
+    if (isMeet) meetCount++;
+    for (const d of eventDays(ev)) {
+      busyDays.add(d);
+      if (!isMeet) outDays.add(d);
+      if (d > lastDate) lastDate = d;
+    }
+  }
+  const outB = [...outDays].filter(d => bset.has(d)).length;
+  const busyB = [...busyDays].filter(d => bset.has(d)).length;
+  const free = bdays.length - busyB;
+  const outRate = bdays.length ? Math.round(outB / bdays.length * 100) : 0;
+  let planCls, planText;
+  if (!lastDate) {
+    planCls = "plan-ng"; planText = "✕ 予定未入力";
+  } else {
+    const lastBday = bdays[bdays.length - 1];
+    const gap = (Date.UTC(+lastBday.slice(0,4), +lastBday.slice(5,7)-1, +lastBday.slice(8,10)) -
+                 Date.UTC(+lastDate.slice(0,4), +lastDate.slice(5,7)-1, +lastDate.slice(8,10))) / DAY;
+    if (gap <= 7) { planCls = "plan-ok"; planText = "◎ 月末まで計画あり"; }
+    else {
+      planCls = "plan-warn";
+      planText = `△ ${+lastDate.slice(5,7)}/${+lastDate.slice(8,10)}以降 予定なし`;
+    }
+  }
+  return { outB, meetCount, free, outRate, inRate: 100 - outRate,
+           lastDate, planCls, planText };
+}
+
+function buildDashboardHTML() {
+  const persons = personsList();
+  if (!persons.length) return `<div class="empty">データがありません</div>`;
+  const bdays = businessDaysList();
+  const bset = new Set(bdays);
+  let html = `<table class="dash"><thead><tr>
+    <th>担当</th><th>外出日数<br>（営業日）</th><th>外出率</th><th>内勤率</th>
+    <th>空き営業日<br>（余白）</th><th>面接・面談<br>（件）</th><th>最終予定日</th><th>計画状況</th>
+  </tr></thead><tbody>`;
+  for (const p of persons) {
+    const s = personStats(p, bdays, bset);
+    const last = s.lastDate ? `${+s.lastDate.slice(5,7)}/${+s.lastDate.slice(8,10)}` : "－";
+    html += `<tr>
+      <td class="d-who">${esc(p)}</td>
+      <td>${s.outB} / ${bdays.length}日</td>
+      <td><div class="rbar"><div class="rfill" style="width:${s.outRate}%"></div><span>${s.outRate}%</span></div></td>
+      <td>${s.inRate}%</td>
+      <td>${s.free}日</td>
+      <td>${s.meetCount}</td>
+      <td>${last}</td>
+      <td class="${s.planCls}">${s.planText}</td>
+    </tr>`;
+  }
+  html += `</tbody></table>
+  <div class="dash-note">
+    ※ 営業日 = 土日を除く平日（祝日は考慮していません）。当月の営業日数: ${bdays.length}日<br>
+    ※ 外出率 = 外出系の予定（訪指・定面・外出・監査・訪問・送迎など）がある営業日 ÷ 営業日数。内勤率 = 100% − 外出率<br>
+    ※ 面接・面談はオンライン・社内実施の想定のため外出率には含めず、件数として集計しています（空き営業日の計算には含まれます）<br>
+    ※ 計画状況 = 最終予定日が月の最終営業日から1週間以内なら「◎」。予定の入力状況の目安としてご覧ください
+  </div>`;
+  return html;
+}
+
 function renderSheet() {
   const evs = viewEvents();
   const isAll = currentView === "__all__";
-  $("sheetTitle").textContent =
-    `外出予定表（${monthLabel()}）` + (isAll ? "" : `　${currentView}`);
-  $("sheetMeta").textContent = metaLine();
-  $("resultBody").innerHTML = buildTableHTML(evs, isAll);
-  $("btnPrint").disabled = !evs.length;
-  $("btnCsv").disabled = !evs.length;
-  $("btnPrintAll").disabled = !(currentEvents.length && personsList().length > 1);
+  const suffix = isAll ? "" : `　${currentView}`;
+  if (currentMode === "cal") {
+    $("sheetTitle").textContent = `外出カレンダー（${monthLabel()}）` + suffix;
+    $("sheetMeta").textContent = metaLine();
+    $("resultBody").innerHTML = buildCalendarHTML(evs);
+  } else if (currentMode === "dash") {
+    $("sheetTitle").textContent = `稼働状況（${monthLabel()}）`;
+    $("sheetMeta").textContent = metaLine();
+    $("resultBody").innerHTML = buildDashboardHTML();
+  } else {
+    $("sheetTitle").textContent = `外出予定表（${monthLabel()}）` + suffix;
+    $("sheetMeta").textContent = metaLine();
+    $("resultBody").innerHTML = buildTableHTML(evs, isAll);
+  }
+  $("btnPrint").disabled = !currentEvents.length;
+  $("btnCsv").disabled = currentMode === "dash" ? !currentEvents.length : !evs.length;
+  $("btnPrintAll").disabled = !(currentMode === "list" &&
+    currentEvents.length && personsList().length > 1);
 }
 
 function printAll() {
@@ -970,6 +1210,9 @@ function downloadCsv() {
   const now = new Date();
   $("month").value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
   $("keywords").value = loadKeywords().join(", ");
+  for (const el of $("viewSwitch").querySelectorAll(".vbtn")) {
+    el.addEventListener("click", () => selectMode(el.dataset.v));
+  }
   const dz = $("dropzone");
   dz.addEventListener("click", () => $("fileInput").click());
   $("fileInput").addEventListener("change", e => {
