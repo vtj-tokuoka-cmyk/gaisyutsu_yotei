@@ -279,6 +279,24 @@
     body.batch-print #batchArea { display: block; }
     #batchArea .batch-sheet { page-break-after: always; }
     #batchArea .batch-sheet:last-child { page-break-after: auto; }
+    /* カレンダー・マネジメント表の印刷用（黒罫線のフォーマル帳票） */
+    table.cal th, table.cal td { border: 1px solid #000; }
+    table.cal th { background: #fff !important; color: #000; }
+    table.cal th.sun, table.cal th.sat { color: #000; }
+    table.cal td { height: 80px; font-size: 10px; }
+    table.cal td.othermonth { background: #f0f0f0 !important;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .cev { color: #000; background: none !important; border: 1px solid #000; }
+    table.dash th, table.dash td { border: 1px solid #000; font-size: 11.5px;
+                                   padding: 5px 6px; }
+    table.dash th { background: #fff !important; color: #000; }
+    table.dash tbody tr:nth-child(even) { background: #fff; }
+    table.dash td.d-who { color: #000; }
+    .rbar { background: none; border: 1px solid #888; }
+    .rbar .rfill { background: #c8c8c8 !important;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .plan-ok, .plan-warn, .plan-ng { color: #000; }
+    .dash-note { color: #333; }
   }
 </style>
 </head>
@@ -297,6 +315,7 @@
       <button class="primary" id="btnFetch" onclick="generate()">予定表を作成</button>
       <button class="ghost" id="btnPrint" onclick="window.print()" disabled>🖨 印刷</button>
       <button class="ghost" id="btnPrintAll" onclick="printAll()" disabled>🖨 個人別一括印刷</button>
+      <button class="ghost" id="btnPrintSet" onclick="printCombined()" disabled>🖨 3表まとめて印刷</button>
       <button class="ghost" id="btnCsv" onclick="downloadCsv()" disabled>⬇ CSV保存</button>
     </div>
     <div class="dropzone" id="dropzone">
@@ -1155,6 +1174,29 @@ function renderSheet() {
   $("btnCsv").disabled = currentMode === "dash" ? !currentEvents.length : !evs.length;
   $("btnPrintAll").disabled = !(currentMode === "list" &&
     currentEvents.length && personsList().length > 1);
+  $("btnPrintSet").disabled = !currentEvents.length;
+}
+
+/* 予定表・カレンダー・マネジメントを1回の印刷にまとめる（3ページ構成） */
+function printCombined() {
+  if (!currentEvents.length) return;
+  const evs = viewEvents();
+  const isAll = currentView === "__all__";
+  const suffix = isAll ? "" : `　${currentView}`;
+  const head = (title) => `<div class="sheet-head"><h2>${esc(title)}</h2>
+    <span class="meta">${esc(metaLine())}</span></div>`;
+  const area = $("batchArea");
+  area.innerHTML =
+    `<div class="batch-sheet">${head(`外出予定表（${monthLabel()}）${suffix}`)}
+       ${buildTableHTML(evs, isAll)}</div>
+     <div class="batch-sheet">${head(`外出カレンダー（${monthLabel()}）${suffix}`)}
+       ${buildCalendarHTML(evs)}</div>
+     <div class="batch-sheet">${head(`稼働状況（${monthLabel()}）`)}
+       ${buildDashboardHTML()}</div>`;
+  document.body.classList.add("batch-print");
+  window.print();
+  document.body.classList.remove("batch-print");
+  area.innerHTML = "";
 }
 
 function printAll() {
