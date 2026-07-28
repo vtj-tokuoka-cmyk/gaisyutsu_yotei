@@ -132,6 +132,11 @@
     font-family: "Yu Mincho", "Hiragino Mincho ProN", "MS Mincho", serif;
   }
   .sheet-head .meta { font-size: 12px; color: var(--ink-3); letter-spacing: .03em; }
+  .who-tag {
+    display: inline-block; background: var(--navy-800); color: #fff;
+    padding: 4px 18px; border-radius: 4px; font-size: 15px; font-weight: 700;
+    letter-spacing: .18em; margin-left: auto; white-space: nowrap;
+  }
   table.sheet { width: 100%; border-collapse: collapse; }
   table.sheet th, table.sheet td {
     border: 1px solid var(--line-strong); padding: 7px 10px; font-size: 13.5px;
@@ -166,6 +171,7 @@
   .badge[data-k="送迎"], .cev[data-k="送迎"] { background: #2b6f79; }
   .badge[data-k="面接"], .cev[data-k="面接"] { background: #3f5c78; }
   .badge[data-k="面談"], .cev[data-k="面談"] { background: #7a6234; }
+  .badge[data-k="同行"], .cev[data-k="同行"] { background: #56703d; }
   .memo { color: var(--ink-3); font-size: 12px; white-space: pre-wrap; }
   .empty { text-align: center; color: var(--ink-3); padding: 36px 0;
            letter-spacing: .05em; }
@@ -215,6 +221,8 @@
   table.cal .dnum { font-weight: 600; font-size: 12px; color: var(--ink); }
   table.cal td.sun .dnum { color: var(--sun); }
   table.cal td.sat .dnum { color: var(--sat); }
+  .holname { font-size: 9.5px; color: var(--sun); margin-left: 4px;
+             font-weight: 600; }
   .cev {
     margin-top: 2px; padding: 1px 5px; border-radius: 3px; color: #fff;
     font-size: 10.5px; white-space: nowrap; overflow: hidden;
@@ -247,6 +255,11 @@
     position: relative; font-size: 11.5px; font-weight: 600;
     line-height: 20px; color: var(--ink);
   }
+  .sec-h {
+    font-size: 15px; font-weight: 600; color: var(--navy-700);
+    margin: 18px 0 8px; letter-spacing: .05em;
+  }
+  .sec-h:first-child { margin-top: 0; }
   .plan-ok { color: var(--ok); font-weight: 600; white-space: nowrap; }
   .plan-warn { color: #a8701e; font-weight: 600; white-space: nowrap; }
   .plan-ng { color: var(--err); font-weight: 600; white-space: nowrap; }
@@ -263,47 +276,95 @@
     .sheet-head { border-bottom: 2px solid #000; }
     .sheet-head h2 { color: #000; }
     .sheet-head .meta { color: #333; }
+    /* 印刷時は担当者名を大きく表示 */
+    .who-tag {
+      background: #fff !important; color: #000; border: 2.5px solid #000;
+      font-size: 24px; padding: 6px 26px; border-radius: 4px;
+    }
     table.sheet th {
-      background: #fff !important; color: #000; border: 1px solid #000;
+      background: #d9d9d9 !important; color: #000; border: 1px solid #000;
+      border-bottom: 2px solid #000; font-weight: 700;
       -webkit-print-color-adjust: exact; print-color-adjust: exact;
     }
     table.sheet td { border: 1px solid #000; font-size: 11.5px;
                      padding: 4px 6px; }
-    table.sheet tbody tr:nth-child(even) { background: #fff; }
-    td.c-date, td.c-who { color: #000; }
+    table.sheet tbody tr:nth-child(even) {
+      background: #f2f2f2 !important;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    td.c-date, td.c-who { color: #000; font-weight: 700; }
     tr.sat td.c-date, tr.sun td.c-date { color: #000; }
-    .badge { color: #000; background: none !important; border: 1px solid #000;
-             border-radius: 3px; padding: 0 5px; }
-    .memo { color: #333; }
+    .badge { color: #000; background: none !important; border: 1.5px solid #000;
+             border-radius: 3px; padding: 0 5px; font-weight: 700; }
+    .memo { color: #000; }
     body.batch-print .card { display: none !important; }
     body.batch-print #batchArea { display: block; }
     #batchArea .batch-sheet { page-break-after: always; }
     #batchArea .batch-sheet:last-child { page-break-after: auto; }
     /* カレンダー・マネジメント表の印刷用（黒罫線のフォーマル帳票） */
     table.cal th, table.cal td { border: 1px solid #000; }
-    table.cal th { background: #fff !important; color: #000; }
+    table.cal th { background: #d9d9d9 !important; color: #000;
+      font-weight: 700; border-bottom: 2px solid #000;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     table.cal th.sun, table.cal th.sat { color: #000; }
     table.cal td { height: 80px; font-size: 10px; }
-    table.cal td.othermonth { background: #f0f0f0 !important;
+    table.cal td.othermonth { background: #e8e8e8 !important;
       -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .cev { color: #000; background: none !important; border: 1px solid #000; }
+    /* 土日・祝日セルは薄グレー地＋太字日付で判別（白黒でも一目で分かる） */
+    table.cal td.sun, table.cal td.sat { background: #efefef !important;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    table.cal .dnum { color: #000; font-weight: 700; }
+    table.cal td.sun .dnum, table.cal td.sat .dnum { color: #000; }
+    .holname { color: #000; font-weight: 700; }
+    .cev { color: #000; background: #fff !important; border: 1px solid #000;
+      font-weight: 600;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     table.dash th, table.dash td { border: 1px solid #000; font-size: 11.5px;
                                    padding: 5px 6px; }
-    table.dash th { background: #fff !important; color: #000; }
-    table.dash tbody tr:nth-child(even) { background: #fff; }
-    table.dash td.d-who { color: #000; }
-    .rbar { background: none; border: 1px solid #888; }
-    .rbar .rfill { background: #c8c8c8 !important;
+    table.dash th { background: #d9d9d9 !important; color: #000;
+      font-weight: 700; border-bottom: 2px solid #000;
       -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .plan-ok, .plan-warn, .plan-ng { color: #000; }
-    .dash-note { color: #333; }
+    table.dash tbody tr:nth-child(even) { background: #f2f2f2 !important;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    table.dash td.d-who { color: #000; font-weight: 700; }
+    /* 稼働率バー: 白黒でも読める斜線パターン＋白抜き太字の数値 */
+    .rbar { background: #fff; border: 1.5px solid #000; border-radius: 2px; }
+    .rbar .rfill {
+      background: repeating-linear-gradient(45deg,
+        #444 0, #444 3px, #fff 3px, #fff 6px) !important;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .rbar span { color: #000; font-weight: 700; background: #fff;
+      padding: 0 4px; border-radius: 2px; }
+    .plan-ok, .plan-warn, .plan-ng { color: #000; font-weight: 700; }
+    .dash-note { color: #000; }
+    .sec-h { color: #000; font-size: 13px; border-bottom: 1.5px solid #000;
+      padding-bottom: 2px; }
+    /* 1枚レポート: カレンダー＋稼働分析をA4・1枚に収める圧縮レイアウト */
+    .onepage { page-break-after: auto !important; }
+    .onepage .sheet-head { margin-bottom: 6px; padding-bottom: 4px; }
+    .onepage .sheet-head h2 { font-size: 18px; }
+    .onepage .sheet-head .meta b { color: #000; }
+    .onepage .op-h { font-size: 12.5px; margin: 8px 0 4px; color: #000;
+                     font-weight: 600; }
+    .onepage table.cal th { font-size: 10px; padding: 3px; }
+    .onepage table.cal td { height: 50px; font-size: 8.5px; padding: 2px 3px; }
+    .onepage table.cal .dnum { font-size: 9.5px; }
+    .onepage .cev { font-size: 8px; padding: 0 3px; margin-top: 1px;
+                    border-width: .5px; }
+    .onepage table.dash th, .onepage table.dash td {
+      font-size: 9.5px; padding: 3px 5px; }
+    .onepage .rbar { height: 14px; min-width: 70px; }
+    .onepage .rbar span { font-size: 9px; line-height: 14px; }
+    .onepage .dash-note { font-size: 8px; margin-top: 4px; line-height: 1.5; }
+    .onepage .who-tag { font-size: 18px; padding: 4px 18px; }
   }
 </style>
 </head>
 <body>
 <header class="appbar no-print">
   <h1>📅 外出予定表</h1>
-  <span class="sub">予定表・カレンダー・稼働率をGoogleカレンダーから自動作成（訪指・定面・外出・監査・訪問・送迎・面接・面談）</span>
+  <span class="sub">予定表・カレンダー・稼働率をGoogleカレンダーから自動作成（訪指・定面・外出・監査・訪問・送迎・同行・面接・面談）</span>
 </header>
 
 <div class="wrap">
@@ -315,7 +376,7 @@
       <button class="primary" id="btnFetch" onclick="generate()">予定表を作成</button>
       <button class="ghost" id="btnPrint" onclick="window.print()" disabled>🖨 印刷</button>
       <button class="ghost" id="btnPrintAll" onclick="printAll()" disabled>🖨 個人別一括印刷</button>
-      <button class="ghost" id="btnPrintSet" onclick="printCombined()" disabled>🖨 3表まとめて印刷</button>
+      <button class="ghost" id="btnPrintOne" onclick="printOnePage()" disabled>🖨 1枚レポート</button>
       <button class="ghost" id="btnCsv" onclick="downloadCsv()" disabled>⬇ CSV保存</button>
     </div>
     <div class="dropzone" id="dropzone">
@@ -332,7 +393,7 @@
       <summary>⚙ 設定（抽出キーワード）・使い方</summary>
       <div class="row">
         <label>抽出キーワード（カンマ区切り・この端末に保存されます）</label><br>
-        <input type="text" id="keywords" style="width:100%" placeholder="訪指, 定面, 外出, 監査, 訪問, 送迎">
+        <input type="text" id="keywords" style="width:100%" placeholder="訪指, 定面, 外出, 監査, 訪問, 送迎, 同行, 面接, 面談">
       </div>
       <div class="row">
         <button class="primary" onclick="saveSettings()">設定を保存</button>
@@ -367,6 +428,7 @@
     <div class="sheet-head">
       <h2 id="sheetTitle">外出予定表</h2>
       <span class="meta" id="sheetMeta"></span>
+      <span class="who-tag" id="whoTag"></span>
     </div>
     <div id="resultBody"></div>
   </div>
@@ -381,14 +443,16 @@
    外出予定表 Web版 — すべてブラウザ内で処理（サーバー送信なし）
    ============================================================ */
 const DAY = 86400000;
-const DEFAULT_KEYWORDS = ["訪指", "定面", "外出", "監査", "訪問", "送迎", "面接", "面談"];
+const DEFAULT_KEYWORDS = ["訪指", "定面", "外出", "監査", "訪問", "送迎", "同行", "面接", "面談"];
 const MEETING_KINDS = ["面接", "面談"];   // 外出扱いにしない区分（社内・オンライン）
 const WD = ["日", "月", "火", "水", "木", "金", "土"];
-const LS_KEY = "gaishutsu_keywords_v2";
+const LS_KEY = "gaishutsu_keywords_v3";
 
 let uploadedSources = [];   // {fileName, label, text}
 let currentEvents = [];
 let currentMonth = "";
+let prevEvents = [];        // 前月の抽出結果（実働）
+let prevMonthStr = "";
 let currentView = "__all__";
 let currentMode = "list";   // list | cal | dash
 let lastKeywords = [];
@@ -916,6 +980,8 @@ function generate() {
   currentMonth = month;
   const { events, errors } = collectEvents(uploadedSources, month, lastKeywords);
   currentEvents = events;
+  prevMonthStr = prevMonthOf(month);
+  prevEvents = collectEvents(uploadedSources, prevMonthStr, lastKeywords).events;
   currentView = "__all__";
   renderTabs();
   renderSheet();
@@ -945,13 +1011,24 @@ function viewEvents() {
   return currentEvents.filter(ev => (ev.calendar || "（不明）") === currentView);
 }
 
+function prevViewEvents() {
+  if (currentView === "__all__") return prevEvents;
+  return prevEvents.filter(ev => (ev.calendar || "（不明）") === currentView);
+}
+
 function monthLabel() {
   const [y, m] = currentMonth.split("-").map(Number);
   return `${y}年${m}月`;
 }
 
+function outputStamp() {
+  const n = new Date();
+  return `${n.getFullYear()}/${n.getMonth() + 1}/${n.getDate()} ` +
+         `${String(n.getHours()).padStart(2, "0")}:${String(n.getMinutes()).padStart(2, "0")}`;
+}
+
 function metaLine() {
-  return `抽出条件: ${lastKeywords.join("・")}　作成日: ${new Date().toLocaleDateString("ja-JP")}`;
+  return `抽出条件: ${lastKeywords.join("・")}　出力日時: ${outputStamp()}`;
 }
 
 function buildTableHTML(evs, showWho) {
@@ -984,11 +1061,6 @@ function buildTableHTML(evs, showWho) {
 function renderTabs() {
   const persons = personsList();
   const tabs = $("personTabs");
-  if (currentMode === "dash") {
-    tabs.innerHTML = "";
-    tabs.style.display = "none";
-    return;
-  }
   if (persons.length <= 1) {
     tabs.innerHTML = "";
     tabs.style.display = "none";
@@ -1022,7 +1094,8 @@ function selectMode(v) {
 }
 
 /* 予定の日付範囲を対象月内の日付リストに展開 */
-function eventDays(ev) {
+function eventDays(ev, month) {
+  month = month || currentMonth;
   const days = [];
   const end = ev.end_date || ev.date;
   let ms = Date.UTC(+ev.date.slice(0, 4), +ev.date.slice(5, 7) - 1, +ev.date.slice(8, 10));
@@ -1030,25 +1103,100 @@ function eventDays(ev) {
   let guard = 0;
   while (ms <= endMs && guard < 62) {
     const iso = isoDate(ms);
-    if (iso.slice(0, 7) === currentMonth) days.push(iso);
+    if (iso.slice(0, 7) === month) days.push(iso);
     ms += DAY;
     guard++;
   }
   return days;
 }
 
-/* 対象月の営業日（土日を除く平日）のISO日付リスト */
-function businessDaysList() {
-  const [y, m] = currentMonth.split("-").map(Number);
-  const dim = new Date(Date.UTC(y, m, 0)).getUTCDate();
-  const list = [];
-  for (let d = 1; d <= dim; d++) {
-    const wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
-    if (wd !== 0 && wd !== 6) {
-      list.push(`${currentMonth}-${String(d).padStart(2, "0")}`);
+/* ---------------- 日本の祝日（法定ルールから自動計算） ---------------- */
+const _holidayCache = {};
+
+function _nthMonday(y, m, n) {
+  const firstWd = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
+  return 1 + ((8 - firstWd) % 7) + (n - 1) * 7;
+}
+
+function _isoYMD(y, m, d) {
+  return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+}
+
+function holidayMap(y) {
+  if (_holidayCache[y]) return _holidayCache[y];
+  const map = new Map();
+  const add = (m, d, name) => map.set(_isoYMD(y, m, d), name);
+  add(1, 1, "元日");
+  add(1, _nthMonday(y, 1, 2), "成人の日");
+  add(2, 11, "建国記念の日");
+  if (y >= 2020) add(2, 23, "天皇誕生日");
+  const shunbun = Math.floor(20.8431 + 0.242194 * (y - 1980)) -
+                  Math.floor((y - 1980) / 4);
+  add(3, shunbun, "春分の日");
+  add(4, 29, "昭和の日");
+  add(5, 3, "憲法記念日");
+  add(5, 4, "みどりの日");
+  add(5, 5, "こどもの日");
+  add(7, _nthMonday(y, 7, 3), "海の日");
+  add(8, 11, "山の日");
+  add(9, _nthMonday(y, 9, 3), "敬老の日");
+  const shubun = Math.floor(23.2488 + 0.242194 * (y - 1980)) -
+                 Math.floor((y - 1980) / 4);
+  add(9, shubun, "秋分の日");
+  add(10, _nthMonday(y, 10, 2), "スポーツの日");
+  add(11, 3, "文化の日");
+  add(11, 23, "勤労感謝の日");
+
+  const toMs = iso => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));
+
+  // 国民の休日: 祝日に挟まれた平日（9月のシルバーウィーク等）
+  for (const iso of [...map.keys()]) {
+    const between = isoDate(toMs(iso) + DAY);
+    const after = isoDate(toMs(iso) + 2 * DAY);
+    if (map.has(after) && !map.has(between) &&
+        new Date(toMs(between)).getUTCDay() !== 0) {
+      map.set(between, "国民の休日");
     }
   }
+  // 振替休日: 祝日が日曜の場合、直後の祝日でない日
+  for (const iso of [...map.keys()]) {
+    if (new Date(toMs(iso)).getUTCDay() === 0) {
+      let ms = toMs(iso) + DAY;
+      while (map.has(isoDate(ms))) ms += DAY;
+      map.set(isoDate(ms), "振替休日");
+    }
+  }
+  _holidayCache[y] = map;
+  return map;
+}
+
+function holidayName(iso) {
+  return holidayMap(+iso.slice(0, 4)).get(iso) || null;
+}
+
+/* 対象月の営業日（土日・祝日を除く平日）のISO日付リスト */
+function businessDaysList(month) {
+  month = month || currentMonth;
+  const [y, m] = month.split("-").map(Number);
+  const dim = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const hols = holidayMap(y);
+  const list = [];
+  for (let d = 1; d <= dim; d++) {
+    const iso = `${month}-${String(d).padStart(2, "0")}`;
+    const wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+    if (wd !== 0 && wd !== 6 && !hols.has(iso)) list.push(iso);
+  }
   return list;
+}
+
+function monthLabelOf(month) {
+  const [y, m] = month.split("-").map(Number);
+  return `${y}年${m}月`;
+}
+
+function prevMonthOf(month) {
+  const [y, m] = month.split("-").map(Number);
+  return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, "0")}`;
 }
 
 /* ---------------- カレンダービュー ---------------- */
@@ -1069,14 +1217,16 @@ function buildCalendarHTML(evs) {
   for (let day = 1; day <= dim; day++) {
     const iso = `${currentMonth}-${String(day).padStart(2, "0")}`;
     const wd = (startWd + day - 1) % 7;
-    const cls = wd === 0 ? "sun" : wd === 6 ? "sat" : "";
+    const hol = holidayName(iso);
+    const cls = (wd === 0 || hol) ? "sun" : wd === 6 ? "sat" : "";
+    const holHtml = hol ? `<span class="holname">${esc(hol)}</span>` : "";
     const items = (byDay[iso] || []).map(ev => {
       const t = ev.all_day ? "" : ev.start_time + " ";
       const who = showWho ? `[${ev.calendar}] ` : "";
       const label = t + who + ev.title;
       return `<div class="cev" data-k="${esc(ev.kind)}" title="${esc(label)}">${esc(label)}</div>`;
     }).join("");
-    html += `<td class="${cls}"><div class="dnum">${day}</div>${items}</td>`;
+    html += `<td class="${cls}"><div class="dnum">${day}${holHtml}</div>${items}</td>`;
     col++;
     if (col === 7 && day !== dim) { html += `</tr><tr>`; col = 0; }
   }
@@ -1086,14 +1236,16 @@ function buildCalendarHTML(evs) {
 }
 
 /* ---------------- マネジメント（稼働率・計画状況） ---------------- */
-function personStats(p, bdays, bset) {
-  const evs = currentEvents.filter(ev => (ev.calendar || "（不明）") === p);
+function personStats(p, bdays, bset, events, month) {
+  events = events || currentEvents;
+  month = month || currentMonth;
+  const evs = events.filter(ev => (ev.calendar || "（不明）") === p);
   const outDays = new Set(), busyDays = new Set();
   let meetCount = 0, lastDate = "";
   for (const ev of evs) {
     const isMeet = MEETING_KINDS.includes(ev.kind);
     if (isMeet) meetCount++;
-    for (const d of eventDays(ev)) {
+    for (const d of eventDays(ev, month)) {
       busyDays.add(d);
       if (!isMeet) outDays.add(d);
       if (d > lastDate) lastDate = d;
@@ -1120,17 +1272,31 @@ function personStats(p, bdays, bset) {
            lastDate, planCls, planText };
 }
 
-function buildDashboardHTML() {
-  const persons = personsList();
+function personsListOf(events) {
+  const seen = [];
+  for (const ev of events) {
+    const c = ev.calendar || "（不明）";
+    if (!seen.includes(c)) seen.push(c);
+  }
+  return seen;
+}
+
+/* showPlan: 当月（計画）は最終予定日・計画状況つき、前月（実績）はなし */
+function buildDashboardHTML(events, month, showPlan) {
+  events = events || currentEvents;
+  month = month || currentMonth;
+  if (showPlan === undefined) showPlan = true;
+  const persons = personsListOf(events);
   if (!persons.length) return `<div class="empty">データがありません</div>`;
-  const bdays = businessDaysList();
+  const bdays = businessDaysList(month);
   const bset = new Set(bdays);
   let html = `<table class="dash"><thead><tr>
     <th>担当</th><th>外出日数<br>（営業日）</th><th>外出率</th><th>内勤率</th>
-    <th>空き営業日<br>（余白）</th><th>面接・面談<br>（件）</th><th>最終予定日</th><th>計画状況</th>
-  </tr></thead><tbody>`;
+    <th>空き営業日<br>（余白）</th><th>面接・面談<br>（件）</th>` +
+    (showPlan ? `<th>最終予定日</th><th>計画状況</th>` : "") +
+  `</tr></thead><tbody>`;
   for (const p of persons) {
-    const s = personStats(p, bdays, bset);
+    const s = personStats(p, bdays, bset, events, month);
     const last = s.lastDate ? `${+s.lastDate.slice(5,7)}/${+s.lastDate.slice(8,10)}` : "－";
     html += `<tr>
       <td class="d-who">${esc(p)}</td>
@@ -1138,33 +1304,51 @@ function buildDashboardHTML() {
       <td><div class="rbar"><div class="rfill" style="width:${s.outRate}%"></div><span>${s.outRate}%</span></div></td>
       <td>${s.inRate}%</td>
       <td>${s.free}日</td>
-      <td>${s.meetCount}</td>
-      <td>${last}</td>
-      <td class="${s.planCls}">${s.planText}</td>
-    </tr>`;
+      <td>${s.meetCount}</td>` +
+      (showPlan ? `<td>${last}</td><td class="${s.planCls}">${s.planText}</td>` : "") +
+    `</tr>`;
   }
-  html += `</tbody></table>
-  <div class="dash-note">
-    ※ 営業日 = 土日を除く平日（祝日は考慮していません）。当月の営業日数: ${bdays.length}日<br>
-    ※ 外出率 = 外出系の予定（訪指・定面・外出・監査・訪問・送迎など）がある営業日 ÷ 営業日数。内勤率 = 100% − 外出率<br>
+  html += `</tbody></table>`;
+  if (showPlan) {
+    html += `<div class="dash-note">
+    ※ 営業日 = 土日・日本の祝日を除く平日（祝日は法定ルールに基づき自動計算。春分・秋分は天文計算の近似式）。${monthLabelOf(month)}の営業日数: ${bdays.length}日<br>
+    ※ 外出率 = 外出系の予定（訪指・定面・外出・監査・訪問・送迎・同行など）がある営業日 ÷ 営業日数。内勤率 = 100% − 外出率<br>
     ※ 面接・面談はオンライン・社内実施の想定のため外出率には含めず、件数として集計しています（空き営業日の計算には含まれます）<br>
     ※ 計画状況 = 最終予定日が月の最終営業日から1週間以内なら「◎」。予定の入力状況の目安としてご覧ください
   </div>`;
+  } else {
+    html += `<div class="dash-note">※ ${monthLabelOf(month)}の営業日数: ${bdays.length}日（カレンダー上の予定実績に基づく集計）</div>`;
+  }
   return html;
+}
+
+/* 表示中の対象者名（全員なら「全員」、1人分のデータなら本人名） */
+function currentWhoName() {
+  if (currentView !== "__all__") return currentView;
+  const persons = personsList();
+  return persons.length === 1 ? persons[0] : "全員";
 }
 
 function renderSheet() {
   const evs = viewEvents();
   const isAll = currentView === "__all__";
   const suffix = isAll ? "" : `　${currentView}`;
+  $("whoTag").textContent = currentWhoName();
   if (currentMode === "cal") {
     $("sheetTitle").textContent = `外出カレンダー（${monthLabel()}）` + suffix;
     $("sheetMeta").textContent = metaLine();
     $("resultBody").innerHTML = buildCalendarHTML(evs);
   } else if (currentMode === "dash") {
-    $("sheetTitle").textContent = `稼働状況（${monthLabel()}）`;
+    $("sheetTitle").textContent = `稼働状況（${monthLabel()}）` + suffix;
     $("sheetMeta").textContent = metaLine();
-    $("resultBody").innerHTML = buildDashboardHTML();
+    const prevEvs = prevViewEvents();
+    let dashHtml = `<h3 class="sec-h">■ 当月の稼働分析（${monthLabel()}）</h3>` +
+      buildDashboardHTML(evs, currentMonth, true);
+    dashHtml += `<h3 class="sec-h">■ 前月の実働結果（${monthLabelOf(prevMonthStr)}）</h3>`;
+    dashHtml += prevEvs.length
+      ? buildDashboardHTML(prevEvs, prevMonthStr, false)
+      : `<div class="empty">${monthLabelOf(prevMonthStr)}の該当予定はありませんでした</div>`;
+    $("resultBody").innerHTML = dashHtml;
   } else {
     $("sheetTitle").textContent = `外出予定表（${monthLabel()}）` + suffix;
     $("sheetMeta").textContent = metaLine();
@@ -1174,25 +1358,31 @@ function renderSheet() {
   $("btnCsv").disabled = currentMode === "dash" ? !currentEvents.length : !evs.length;
   $("btnPrintAll").disabled = !(currentMode === "list" &&
     currentEvents.length && personsList().length > 1);
-  $("btnPrintSet").disabled = !currentEvents.length;
+  $("btnPrintOne").disabled = !currentEvents.length;
 }
 
-/* 予定表・カレンダー・マネジメントを1回の印刷にまとめる（3ページ構成） */
-function printCombined() {
+/* カレンダー＋稼働分析をA4・1枚にまとめて印刷（出力日時つき） */
+function printOnePage() {
   if (!currentEvents.length) return;
   const evs = viewEvents();
   const isAll = currentView === "__all__";
   const suffix = isAll ? "" : `　${currentView}`;
-  const head = (title) => `<div class="sheet-head"><h2>${esc(title)}</h2>
-    <span class="meta">${esc(metaLine())}</span></div>`;
   const area = $("batchArea");
-  area.innerHTML =
-    `<div class="batch-sheet">${head(`外出予定表（${monthLabel()}）${suffix}`)}
-       ${buildTableHTML(evs, isAll)}</div>
-     <div class="batch-sheet">${head(`外出カレンダー（${monthLabel()}）${suffix}`)}
-       ${buildCalendarHTML(evs)}</div>
-     <div class="batch-sheet">${head(`稼働状況（${monthLabel()}）`)}
-       ${buildDashboardHTML()}</div>`;
+  area.innerHTML = `<div class="batch-sheet onepage">
+    <div class="sheet-head">
+      <h2>外出状況レポート（${monthLabel()}）</h2>
+      <span class="meta"><b>出力日時: ${esc(outputStamp())}</b>　抽出条件: ${esc(lastKeywords.join("・"))}</span>
+      <span class="who-tag">${esc(currentWhoName())}</span>
+    </div>
+    <h3 class="op-h">■ カレンダー</h3>
+    ${buildCalendarHTML(evs)}
+    <h3 class="op-h">■ 稼働分析（${monthLabel()}）</h3>
+    ${buildDashboardHTML(evs, currentMonth, true)}
+    ${prevViewEvents().length
+      ? `<h3 class="op-h">■ 前月の実働結果（${monthLabelOf(prevMonthStr)}）</h3>` +
+        buildDashboardHTML(prevViewEvents(), prevMonthStr, false)
+      : ""}
+  </div>`;
   document.body.classList.add("batch-print");
   window.print();
   document.body.classList.remove("batch-print");
@@ -1207,8 +1397,9 @@ function printAll() {
     const evs = currentEvents.filter(ev => (ev.calendar || "（不明）") === p);
     return `<div class="batch-sheet">
       <div class="sheet-head">
-        <h2>外出予定表（${monthLabel()}）　${esc(p)}</h2>
+        <h2>外出予定表（${monthLabel()}）</h2>
         <span class="meta">${esc(metaLine())}</span>
+        <span class="who-tag">${esc(p)}</span>
       </div>
       ${buildTableHTML(evs, false)}
     </div>`;
