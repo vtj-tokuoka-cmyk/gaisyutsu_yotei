@@ -173,7 +173,6 @@
   .badge[data-k="面談"], .cev[data-k="面談"] { background: #7a6234; }
   .badge[data-k="同行"], .cev[data-k="同行"] { background: #56703d; }
   .badge[data-k="配属"], .cev[data-k="配属"] { background: #8a4f2a; }
-  .badge[data-k="営業"], .cev[data-k="営業"] { background: #3d6e8f; }
   .badge[data-k="オ面"], .cev[data-k="オ面"] { background: #6b5a7e; }
   .badge[data-k="来社"], .cev[data-k="来社"] { background: #5c6b4a; }
   .memo { color: var(--ink-3); font-size: 12px; white-space: pre-wrap; }
@@ -368,7 +367,7 @@
 <body>
 <header class="appbar no-print">
   <h1>📅 外出予定表</h1>
-  <span class="sub">予定表・カレンダー・稼働率をGoogleカレンダーから自動作成（訪指・定面・外出・監査・訪問・送迎・同行・配属・営業・面接・面談・オ面・来社）</span>
+  <span class="sub">予定表・カレンダー・稼働率をGoogleカレンダーから自動作成（訪指・定面・外出・監査・訪問・送迎・同行・配属・面接・面談・オ面・来社）</span>
 </header>
 
 <div class="wrap">
@@ -397,7 +396,7 @@
       <summary>⚙ 設定（抽出キーワード）・使い方</summary>
       <div class="row">
         <label>抽出キーワード（カンマ区切り・この端末に保存されます）</label><br>
-        <input type="text" id="keywords" style="width:100%" placeholder="訪指, 定面, 外出, 監査, 訪問, 送迎, 同行, 配属, 営業, 面接, 面談, オ面, 来社">
+        <input type="text" id="keywords" style="width:100%" placeholder="訪指, 定面, 外出, 監査, 訪問, 送迎, 同行, 配属, 面接, 面談, オ面, 来社">
       </div>
       <div class="row">
         <button class="primary" onclick="saveSettings()">設定を保存</button>
@@ -447,12 +446,13 @@
    外出予定表 Web版 — すべてブラウザ内で処理（サーバー送信なし）
    ============================================================ */
 const DAY = 86400000;
-const DEFAULT_KEYWORDS = ["訪指", "定面", "外出", "監査", "訪問", "送迎", "同行", "配属", "営業", "面接", "面談", "オ面", "来社"];
+const DEFAULT_KEYWORDS = ["訪指", "定面", "外出", "監査", "訪問", "送迎", "同行", "配属", "面接", "面談", "オ面", "来社"];
 const MEETING_KINDS = ["面接", "面談", "オ面", "来社"];   // 外出扱いにしない区分（社内・オンライン）
 const WD = ["日", "月", "火", "水", "木", "金", "土"];
-const LS_KEY = "gaishutsu_keywords_v4";
+const LS_KEY = "gaishutsu_keywords_v5";
+const LS_KEY_V4 = "gaishutsu_keywords_v4";   // 営業入りの旧設定（営業を外して引き継ぐ）
 const LS_KEY_OLD = "gaishutsu_keywords_v3";
-const ADDED_V4 = ["配属", "営業", "オ面", "来社"];   // v4で追加（旧設定にも自動で足す）
+const ADDED_V4 = ["配属", "オ面", "来社"];   // v4で追加（旧設定にも自動で足す）
 
 let uploadedSources = [];   // {fileName, label, text}
 let currentEvents = [];
@@ -901,6 +901,12 @@ function loadKeywords() {
   try {
     const v = JSON.parse(localStorage.getItem(LS_KEY) || "null");
     if (Array.isArray(v) && v.length) return v;
+    const v4 = JSON.parse(localStorage.getItem(LS_KEY_V4) || "null");
+    if (Array.isArray(v4) && v4.length) {
+      const kept = v4.filter(k => k !== "営業");
+      localStorage.setItem(LS_KEY, JSON.stringify(kept));
+      return kept;
+    }
     const old = JSON.parse(localStorage.getItem(LS_KEY_OLD) || "null");
     if (Array.isArray(old) && old.length) {
       const merged = old.concat(ADDED_V4.filter(k => !old.includes(k)));
@@ -1324,7 +1330,7 @@ function buildDashboardHTML(events, month, showPlan) {
   if (showPlan) {
     html += `<div class="dash-note">
     ※ 営業日 = 土日・日本の祝日を除く平日（祝日は法定ルールに基づき自動計算。春分・秋分は天文計算の近似式）。${monthLabelOf(month)}の営業日数: ${bdays.length}日<br>
-    ※ 外出率 = 外出系の予定（訪指・定面・外出・監査・訪問・送迎・同行・配属・営業など）がある営業日 ÷ 営業日数。内勤率 = 100% − 外出率<br>
+    ※ 外出率 = 外出系の予定（訪指・定面・外出・監査・訪問・送迎・同行・配属など）がある営業日 ÷ 営業日数。内勤率 = 100% − 外出率<br>
     ※ 面接・面談・オ面（オンライン面談）・来社はオンライン・社内実施の想定のため外出率には含めず、件数として集計しています（空き営業日の計算には含まれます）<br>
     ※ 計画状況 = 最終予定日が月の最終営業日から1週間以内なら「◎」。予定の入力状況の目安としてご覧ください
   </div>`;
